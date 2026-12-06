@@ -26,12 +26,16 @@ The application has a shared rail and command bar. Workspace-level destinations 
 ## Controls, forms and data
 
 - Use one primary command per task area. A text link navigates. A button changes state or submits a command.
-- Use Lucide at 16 px and a consistent stroke. A repository, branch, commit, directory, source file, symbol, dependency, search, assistant, shield, setting and action each have distinct semantics. Future symbol views can use Braces and FunctionSquare; reserve MessagesSquare for an available assistant. Use official technology marks only with verified reuse terms. Today the stack uses evidence labels and file-type glyphs.
+- Use Lucide at 16 px and a consistent stroke. A repository, branch, commit, directory, source file, symbol, dependency, search, assistant, shield, setting and action each have distinct semantics. Symbol navigation uses Braces and FunctionSquare; reserve MessagesSquare for an available assistant. Use official technology marks only with verified reuse terms. Today the stack uses evidence labels and file-type glyphs.
 - `Dialog` uses the browser modal top layer, Escape, focus containment and restoration. Short registration and removal tasks fit a dialog. A drawer provides navigation and activity context. Cover submit, validation, cancellation, retry and dirty dismissal. Keep passwords out of component persistence.
 - `CatalogTable` provides named row links, search, status filter, sorting and pagination. Collapse secondary columns on phones. Repository settings own archival and removal. Confirm removal with the name and impact. Future bulk operations need explicit selection, count, server authorization and a review of irreversible effects.
 - `RepoOverview` pairs a language distribution with counts, evidence, structure and history. A derived statistic must identify its source. Do not substitute a score for missing analysis.
-- `SourceExplorer` opens on demand. Directory expansion, BFS level expansion, language glyphs, searchable paths, breadcrumb filtering, adjustable tree width, line numbers, copying and a collapsible information panel support inspection. The code surface scrolls independently. Phones stack the tree and viewer.
+- `SourceExplorer` opens on demand. Directory expansion, BFS level expansion, language glyphs, searchable paths, breadcrumb filtering, adjustable tree width, line numbers, copying and a collapsible information panel support inspection. The code surface scrolls independently. Phones stack the tree and viewer. Alt+S focuses symbol search. Outline entries carry their depth and line span. Selecting an entry focuses the first verified line and marks the range with an accent rail and tint. Dependency views label evidence, link back to the verified source and stack incoming and outgoing lists on phones.
 - Empty, filtered, locked, unavailable, indexing and failure states each say what happened and provide a relevant action. Status text remains readable without color. Use the branded status page for route failures. Keep technical diagnostics in private logs.
+
+## Engineering views
+
+Search and quality results use compact actionable rows with path, language or line evidence. Quality findings carry their measured counts. Documentation drafts use a text area and an explicit file download. Improvement tasks use the shared editor dialog with separate deletion review. On narrow widths repository navigation wraps to keep every implemented view reachable.
 
 ## Future interaction contracts
 

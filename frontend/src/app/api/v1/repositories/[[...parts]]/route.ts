@@ -17,14 +17,18 @@ async function forward(req: NextRequest, ctx: Context) {
     parts.length > 4 ||
     parts.some(
       (p) =>
-        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content)$/.test(
+        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content|syntax|symbols|dependencies|search|quality|improvements)$/.test(
           p,
         ),
     )
   )
     return failure("Invalid resource.", 400);
   let body;
-  if (req.method === "PATCH" || (req.method === "POST" && !parts.length)) {
+  if (
+    req.method === "PATCH" ||
+    (req.method === "POST" &&
+      (!parts.length || parts.at(-1) === "improvements"))
+  ) {
     try {
       body = await smallBody(req);
     } catch {
@@ -34,7 +38,17 @@ async function forward(req: NextRequest, ctx: Context) {
   try {
     const response = await fetch(
       "http://127.0.0.1:8180/api/v1/repositories" +
-        (parts.length ? "/" + parts.join("/") : ""),
+        (parts.length ? "/" + parts.join("/") : "") +
+        (["symbols", "search"].includes(parts.at(-1) ?? "")
+          ? "?" +
+            new URLSearchParams(
+              ["q", "language", "path"].flatMap((key) =>
+                req.nextUrl.searchParams.has(key)
+                  ? [[key, req.nextUrl.searchParams.get(key)!]]
+                  : [],
+              ),
+            ).toString()
+          : ""),
       {
         method: req.method,
         body,

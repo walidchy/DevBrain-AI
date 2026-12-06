@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import SyntaxSummary from "./SyntaxSummary";
+import type { SyntaxSummary as SyntaxData } from "@/lib/syntax";
 import RepoOverview from "./RepoOverview";
 import StatusPage from "./StatusPage";
 import { Dialog } from "./Dialog";
@@ -24,8 +26,15 @@ import {
   type SourceFile,
   type Stats,
 } from "@/lib/catalog";
+const Improvements = dynamic(() => import("./Improvements"));
+const DocumentationDraft = dynamic(() => import("./DocumentationDraft"));
+const QualityPanel = dynamic(() => import("./QualityPanel"));
+const CodeSearch = dynamic(() => import("./CodeSearch"));
+const DependencyPanel = dynamic(() => import("./DependencyPanel"));
 const SourceExplorer = dynamic(() => import("./SourceExplorer"), {
-  loading: () => <div className="skeleton" role="status" aria-label="Loading explorer" />,
+  loading: () => (
+    <div className="skeleton" role="status" aria-label="Loading explorer" />
+  ),
 });
 
 export default function RepositoryWorkbench({ id }: { id: string }) {
@@ -35,8 +44,14 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
     [files, setFiles] = useState<SourceFile[]>([]),
     [tech, setTech] = useState<Detection[]>([]),
     [git, setGit] = useState<Git | null>(null);
+  const [syntax, setSyntax] = useState<SyntaxData | null>(null);
   const [tab, view] = useState("Overview"),
     [selected, select] = useState<SourceFile | null>(null),
+    [citation, setCitation] = useState<{
+      start_line: number;
+      end_line: number;
+      hash: string;
+    } | null>(null),
     [sequence, reload] = useState(0),
     [error, fail] = useState(""),
     [errorCode, setErrorCode] = useState(0),
@@ -54,6 +69,9 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
         ]);
         if (!current) return;
         setRepo(r);
+        const analysis = await api<SyntaxData>("/" + id + "/syntax");
+        if (!current) return;
+        setSyntax(analysis);
         setScans(s);
         if (r.last_scan_at && stamp !== r.last_scan_at) {
           const [metrics, tree, stack, history] = await Promise.all([
@@ -99,7 +117,11 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
     }
   }
   const running = active(scans[0]?.state);
-  const open = (f: SourceFile) => {
+  const open = (
+    f: SourceFile,
+    span?: { start_line: number; end_line: number },
+  ) => {
+    setCitation(span ? { ...span, hash: f.hash } : null);
     select(f);
     view("Explorer");
   };
@@ -139,7 +161,11 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
         </div>
       )}
       {!repo ? (
-        <div className="skeleton" role="status" aria-label="Loading repository" />
+        <div
+          className="skeleton"
+          role="status"
+          aria-label="Loading repository"
+        />
       ) : (
         <>
           <div className="repo-heading">
@@ -178,13 +204,29 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
               </button>
             </div>
           )}
+          {running && syntax?.runs[0]?.state === "Scanning" && (
+            <p role="status">
+              Syntax analysis · {syntax.runs[0].processed} /{" "}
+              {syntax.runs[0].supported} supported files checked
+            </p>
+          )}
           {scans[0]?.error && (
             <div role="alert" className="notice">
               {scans[0].error}
             </div>
           )}
           <nav className="repo-tabs" aria-label="Repository views">
-            {["Overview", "Explorer", "Scan history", "Settings"].map((t) => (
+            {[
+              "Overview",
+              "Explorer",
+              "Dependencies",
+              "Search",
+              "Quality",
+              "Documentation",
+              "Improvements",
+              "Scan history",
+              "Settings",
+            ].map((t) => (
               <button
                 key={t}
                 aria-current={t === tab ? "page" : undefined}
@@ -199,8 +241,28 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
               repo={id}
               files={files}
               selected={selected}
-              choose={select}
+              citation={citation}
+              choose={(f) => {
+                setCitation(null);
+                select(f);
+              }}
             />
+          )}
+          {tab === "Search" && (
+            <CodeSearch repo={id} files={files} open={open} />
+          )}
+          {tab === "Documentation" &&
+            (stats ? (
+              <DocumentationDraft repo={repo} stats={stats} tech={tech} />
+            ) : (
+              <p>Complete a scan to generate a repository draft.</p>
+            ))}
+          {tab === "Improvements" && <Improvements repo={id} />}
+          {tab === "Quality" && (
+            <QualityPanel repo={id} files={files} open={open} />
+          )}
+          {tab === "Dependencies" && (
+            <DependencyPanel repo={id} files={files} open={open} />
           )}
           {tab === "Overview" &&
             (!stats ? (
@@ -218,6 +280,7 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
                 open={open}
               />
             ))}
+          {tab === "Overview" && syntax && <SyntaxSummary data={syntax} />}
           {tab === "Scan history" && (
             <section className="repo-section">
               <h2>Indexing history</h2>

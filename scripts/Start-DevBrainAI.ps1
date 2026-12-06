@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Stop)
+param([switch]$Stop, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -68,6 +68,9 @@ try {
     $pgCtl = (Get-Command pg_ctl.exe -CommandType Application).Source
     $pgBin = Split-Path -Parent $pgCtl
     $node = (Get-Command node.exe -CommandType Application).Source
+    $env:DEVBRAIN_PYTHON = (Get-Command python.exe -CommandType Application | Select-Object -First 1).Source
+    $env:DEVBRAIN_NODE = $node
+    $env:DEVBRAIN_ANALYZER_DIR = Join-Path $project 'analyzer'
     $java = Get-JavaRuntime
     $jar = Join-Path $project 'backend\target\devbrain-api-0.1.0.jar'
     $frontend = Join-Path $project 'frontend'
@@ -129,7 +132,11 @@ try {
     Wait-Endpoint 'http://127.0.0.1:3100/api/health' $web
     Write-Host "Open http://127.0.0.1:3100  |  Logs: $state"
     [IO.File]::WriteAllText("$state\workspace-link.txt", $workspaceLink)
-    Write-Host "Open the private sign-in link in $state\workspace-link.txt to access your repository collection."
+    Write-Host "If the browser needs sign-in again, open the private link in $state\workspace-link.txt."
+    if (!$NoBrowser) {
+        try { Start-Process $workspaceLink -ErrorAction Stop }
+        catch { Write-Host 'Open the private link file to sign in from your browser.' }
+    }
     Write-Host 'Keep this window open. Press Ctrl+C here to stop.'
     while (!(Test-Path -LiteralPath $signal)) {
         if ($web.HasExited -or $api.HasExited) { throw 'A service exited. Check the runtime logs.' }

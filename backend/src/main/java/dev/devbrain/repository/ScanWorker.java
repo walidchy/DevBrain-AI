@@ -15,9 +15,17 @@ class ScanWorker {
   private final Catalog catalog;
   private final String access;
   private boolean recovered;
+  private final SyntaxIndex syntax;
+  private final TextSearchIndex textSearch;
 
-  ScanWorker(Catalog catalog, @Value("${DEVBRAIN_ACCESS_TOKEN:}") String access) {
+  ScanWorker(
+      Catalog catalog,
+      SyntaxIndex syntax,
+      TextSearchIndex textSearch,
+      @Value("${DEVBRAIN_ACCESS_TOKEN:}") String access) {
     this.catalog = catalog;
+    this.syntax = syntax;
+    this.textSearch = textSearch;
     this.access = access;
   }
 
@@ -62,7 +70,14 @@ class ScanWorker {
                         scan);
                 if (changed == 0) throw new CancellationException();
               });
-      catalog.tx.executeWithoutResult(status -> publish(repo, scan, result, prior));
+      var changes = syntax.analyze(repo, scan, root, result.files().values());
+      var chunks = textSearch.build(repo, scan, root, result.files().values());
+      catalog.tx.executeWithoutResult(
+          status -> {
+            publish(repo, scan, result, prior);
+            syntax.publish(scan, changes);
+            textSearch.publish(chunks);
+          });
     } catch (CancellationException ignored) {
       // The cancellation transaction already owns the terminal state.
     } catch (Exception ex) {

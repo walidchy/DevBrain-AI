@@ -1,0 +1,31 @@
+# DevBrain AI implementation matrix
+
+The release is local-first. A feature is "Implemented and verified" only when its normal application path has been exercised. "Implemented but partially verified" denotes a narrower implementation or incomplete acceptance coverage. "Blocked" requires specific observed evidence.
+
+| Area | Status | Evidence and open acceptance cases |
+| --- | --- | --- |
+| Windows startup and health | Implemented and verified | The launcher binds to loopback and supervises Next.js, Spring and PostgreSQL. Readiness checks use PostgreSQL. |
+| Local repository management | Implemented and verified | Import, validation, archive, restore, refresh and catalog removal are covered by the live browser journey. |
+| Launcher sign-in and workspace lock | Implemented and verified | The launcher grant is exchanged for an opaque session. Browser and API tests verify expiry metadata, cookie settings, local-origin checks and token revocation. Forced expiry and account settings have limited coverage. |
+| Local folder import and opening an existing repository | Implemented and verified | The selector makes name search distinct from import. A pasted path can populate the import form. |
+| Native folder picker and import preflight | Not implemented | The form validates and authorizes a manually supplied absolute Git folder. |
+| Public and private Git imports | Not implemented | Require authorized pinned imports, credential controls and destination restrictions. |
+| Repository scanning | Implemented and verified | Scoped, bounded read-only indexing and preview tested against disposable repositories and the three authorized local catalogs. |
+| Python and JS/TS syntax intelligence | Implemented and verified | Persisted symbols, outlines, hash links, incremental reuse and parse recovery. Tested Python, JS and TS on authorized repositories and TSX in the parser suite. |
+| PHP/Java parsing | Not implemented | Files remain visible in the index. |
+| Direct dependencies | Implemented and verified | Indexed file relationships and declaration links for supported Python and JS/TS imports. Graph layouts, cycles and other architecture layers remain open. |
+| API and database intelligence | Not implemented | Framework endpoint extraction and DB schema views remain open. |
+| Keyword and exact symbol search | Implemented and verified | PostgreSQL ranks repository-scoped text ranges. Symbol navigation filters by name. Actual query and citation measurements are in PROGRESS.md. |
+| Semantic/hybrid search, embeddings and vector storage | Not implemented | Workbench search uses the lexical baseline. |
+| AI inference acceptance | Blocked | No local model runtime or configured provider was observed on the laptop. No end-to-end inference was performed. |
+| RAG assistant and evaluation lab | Not implemented | Context orchestration, conversations, provider settings, embeddings and answer evaluation remain open. |
+| Two syntax-based quality rules | Implemented and verified | Function length and parameter-count review rules link to source. Complexity, duplication, hotspots and broader rules remain open. |
+| Defensive security findings | Not implemented | Application boundary verification is documented separately from project finding analysis. |
+| Markdown overview draft | Implemented and verified | Editable Markdown overview and export. API, schema, module narratives and other formats remain open. |
+| Improvement task basics | Implemented and verified | Scoped task creation, editing, statuses, priorities and removal. Tags, evidence links and finding conversion remain open. |
+| Git intelligence | Implemented but partially verified | Basic branch, revision and bounded first-parent log work. File history, diffs and hotspots remain. |
+| Learning and evaluation | Implemented but partially verified | The project has a code-based learning journal. Interactive learning and retrieval evaluation remain open. |
+| UI, accessibility and observability | Implemented but partially verified | Desktop/mobile shell and real readiness and indexing progress. Extended metrics, assistive-technology and broader device review remain open. |
+| Release acceptance | Implemented but partially verified | CI verifies the delivered local workbench. Full-product acceptance depends on the open journeys above. |
+
+See [PROGRESS.md](PROGRESS.md) for observed results and [ROADMAP.md](ROADMAP.md) for the order of remaining work.

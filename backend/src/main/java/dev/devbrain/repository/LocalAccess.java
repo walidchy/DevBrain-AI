@@ -3,18 +3,15 @@ package dev.devbrain.repository;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 class LocalAccess extends OncePerRequestFilter {
-  private final String token;
+  private final WorkspaceSessions sessions;
 
-  LocalAccess(@Value("${DEVBRAIN_ACCESS_TOKEN:}") String token) {
-    this.token = token;
+  LocalAccess(WorkspaceSessions sessions) {
+    this.sessions = sessions;
   }
 
   protected void doFilterInternal(
@@ -22,19 +19,16 @@ class LocalAccess extends OncePerRequestFilter {
       throws IOException, ServletException {
     // Only the exact public probes bypass authentication; encoded paths cannot bypass a prefix
     // check.
-    if (request.getRequestURI().startsWith("/actuator/")
-        && !request.getRequestURI().matches(".*[%.;].*")) {
+    if (java.util.Set.of(
+            "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness")
+        .contains(request.getRequestURI())) {
       chain.doFilter(request, response);
       return;
     }
-    String bearer = request.getHeader("Authorization");
+    String bearer = WorkspaceSessions.bearer(request);
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("X-Content-Type-Options", "nosniff");
-    if (token.length() < 32
-        || bearer == null
-        || !MessageDigest.isEqual(
-            ("Bearer " + token).getBytes(StandardCharsets.UTF_8),
-            bearer.getBytes(StandardCharsets.UTF_8))) {
+    if (!sessions.owner(bearer) && !sessions.valid(bearer)) {
       response.setStatus(401);
       return;
     }

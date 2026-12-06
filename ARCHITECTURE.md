@@ -100,11 +100,31 @@ The shared layout keeps navigation available while changing repository routes. O
 
 Theme and rail preferences can live in browser storage. The launcher key is exchanged for an HttpOnly, SameSite=Strict API cookie. The account lock endpoint expires it after a same-origin check. React renders file tokens as text. Next.js restricts frame ancestors, connections, base URLs, forms, fonts, images, objects and workers. Adding a script nonce policy requires separate hydration and caching verification. Self-hosted fonts and a local WebP product capture avoid third-party asset requests.
 
-## Python analyzer boundary · First milestone 3 increment
+## Syntax indexing and dependency evidence
 
-The standalone `analyzer/python_symbols.py` process accepts a single UTF-8 byte stream on standard input. SHA-256 covers the bytes before BOM decoding or newline interpretation. A bounded token pass precedes Python's built-in AST parser. The current budgets are 64 KiB and 2,048 tokenizer tokens per invocation, including structural tokens. An iterative tree walk emits class and function definitions and import declarations as JSON. Line ranges are one-based and inclusive. Invalid input returns a short status with no source excerpt.
+```mermaid
+flowchart LR
+  Catalog[Read-only catalog scan] --> Preview[Recheck allowed path and SHA-256]
+  Preview --> Child[One bounded parser process]
+  Child --> Validate[Validate hash, shape and line bounds]
+  Validate --> Publish[Publish within the scan transaction]
+  Publish --> Outline[Symbol outline and import evidence]
+  Outline --> Preview
+```
 
-Python supplies the grammar and line information directly. A CLI makes the parser testable without an additional server, database, model, package installation or change to the launcher. The current caller supplies trusted fixture inputs during development. Repository integration must use the authorized preview boundary, check the digest before publishing spans, and bound the child process lifetime and resources. The web application does not invoke the analyzer yet.
+Spring sends authorized UTF-8 bytes over stdin to Python 3.13 AST or TypeScript 5.9.3. It selects an executable, script and mode from the trusted DevBrain install. The child directory is the analyzer directory. The child receives a cleared environment apart from Windows SystemRoot, capped input and output, and a six-second deadline. Node has a 96 MiB JavaScript heap setting. A single scan worker starts one parser at a time. A per-file subprocess keeps the JVM and the parser lifecycle separate. Its startup cost is visible in the measurements. There is no persistent parser service to launch.
+
+Migration 003 creates one syntax-run row per scan and one analysis document per indexed file. Each successful JSON document holds the parser version, file hash, definitions, parent ordinals and import/export bindings. The current view excludes failed attempts and stale hashes. Failed parses keep prior facts internally and remove them from current search and outline. An unchanged successful file reuses the document if the parser contract also matches. The content endpoint independently verifies the current working-tree bytes before highlighting a range.
+
+The dependency view resolves literal relative imports and selected re-exports against indexed paths. Explicit matching paths are confirmed. Extension and package candidates are heuristic, and multiple matching paths are ambiguous. Node built-ins are external. Other unresolved imports keep their original declarations. No resolver reads outside the index or executes project configuration.
+
+The ACL-protected launcher link grants a fresh opaque session. The API stores its expiration in process memory. Next.js holds the token in an HttpOnly, SameSite=Strict loopback cookie. Locking revokes it at the API, and restarting revokes all sessions. The launcher link itself remains valid for that launcher run.
+
+## Search and engineering records
+
+The job worker builds a versioned PostgreSQL text index of authorized contents alongside the syntax index. Each chunk spans up to 32 lines with four lines of overlap. CamelCase and underscore identifiers are split before PostgreSQL stems terms and ranks results with `ts_rank_cd`. Search matches by repository, current file hash, language and optional path. Source previews go through the same read-only verification path as symbol navigation. The lexical index has per-file and aggregate work budgets and keeps tokens and line metadata instead of duplicate source text.
+
+The Quality view derives function length and parameter count from published syntax facts. The Documentation view joins last-index metadata and observed technology evidence into a locally editable Markdown draft. The Improvements view stores owner-authored tasks in a separate table linked to the repository. Removing the catalog entry cascades to its tasks and derived data.
 
 ## Intended architecture through day 60
 

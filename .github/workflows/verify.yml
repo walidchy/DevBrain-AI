@@ -45,6 +45,7 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
+          node --test ../analyzer/tests/typescript_symbols.test.cjs
           npm run build
           npx playwright install --with-deps chromium
       - name: Exercise the full stack
@@ -52,6 +53,10 @@ jobs:
         run: |
           PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/001_repository_catalog.sql
           PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/002_structure_evidence.sql
+          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/003_syntax.sql
+          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/004_search.sql
+          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/005_improvements.sql
+          export DEVBRAIN_ANALYZER_DIR="$GITHUB_WORKSPACE/analyzer" DEVBRAIN_PYTHON="$(command -v python)" DEVBRAIN_NODE="$(command -v node)"
           export DEVBRAIN_TEST_TOKEN="$(openssl rand -hex 32)"
           DEVBRAIN_ACCESS_TOKEN="$DEVBRAIN_TEST_TOKEN" SPRING_DATASOURCE_USERNAME=devbrain_ci DEVBRAIN_DB_PASSWORD=ephemeral-ci-only java -Xmx256m -jar ../backend/target/devbrain-api-0.1.0.jar > "$RUNNER_TEMP/devbrain-api.log" 2>&1 &
           api_pid=$!

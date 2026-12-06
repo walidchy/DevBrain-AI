@@ -43,6 +43,7 @@
   border-left: var(--border);
 }
 .repo-tabs {
+  flex-wrap: wrap;
   border-bottom: var(--border);
   gap: 20px;
   margin: 18px 0;
@@ -326,7 +327,7 @@
   max-height: 62vh;
 }
 .code-scroll pre {
-  font: var(--code)/1.75 var(--mono);
+  font: var(--code) / 1.75 var(--mono);
   padding: 10px 0;
   tab-size: 4;
 }
@@ -408,4 +409,195 @@
     max-width: 100%;
     overflow-wrap: anywhere;
   }
+}
+.outline-switch {
+  display: flex;
+  gap: var(--s2);
+  border-bottom: var(--border);
+  margin-bottom: var(--s2);
+}
+.outline-switch button[aria-pressed="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.symbol-panel {
+  padding: var(--s1);
+  min-width: 0;
+}
+.symbol-panel input {
+  width: 100%;
+  background: var(--panel);
+  color: var(--ink);
+  border: var(--border);
+  padding: 8px;
+  border-radius: 5px;
+}
+.symbol-panel ul {
+  padding: 0;
+}
+.symbol-panel li button {
+  text-align: left;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.symbol-panel li span,
+.symbol-panel li small {
+  display: block;
+  min-width: 0;
+}
+.symbol-panel small,
+.symbol-caption,
+.syntax-summary p,
+.symbol-metadata span {
+  color: var(--muted);
+  font-size: var(--meta);
+}
+.symbol-caption,
+.symbol-metadata,
+.file-bindings {
+  overflow-wrap: anywhere;
+}
+.symbol-caption {
+  margin: 8px 0;
+}
+.symbol-metadata,
+.file-bindings {
+  padding: var(--s2) var(--s3);
+  border-bottom: var(--border);
+  font-size: var(--label);
+}
+.symbol-metadata {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  align-items: baseline;
+  background: var(--tint);
+}
+.file-bindings summary {
+  cursor: pointer;
+}
+.file-bindings ul {
+  padding-left: var(--s4);
+}
+.selected-line {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.syntax-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s6);
+  margin: var(--s3) 0;
+}
+.syntax-summary dt {
+  color: var(--muted);
+  font-size: var(--meta);
+}
+.syntax-summary dd {
+  margin: 0;
+  color: var(--ink);
+  font: 500 20px var(--mono);
+}
+.architecture-panel p {
+  color: var(--muted);
+}
+.dependency-root,
+.dependency-columns h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.dependency-root {
+  padding: var(--s3);
+  border: var(--border);
+  overflow-wrap: anywhere;
+}
+.dependency-matches button {
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.dependency-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  padding: var(--s3) 0;
+}
+.dependency-columns li {
+  padding: var(--s3) 0;
+  border-top: var(--border);
+  overflow-wrap: anywhere;
+}
+.dependency-columns small {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .dependency-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.code-search {
+  display: flex;
+  gap: var(--s3);
+  align-items: end;
+  flex-wrap: wrap;
+  margin-block: var(--s3);
+}
+.code-search label {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+  font-size: var(--label);
+}
+.code-search input,
+.code-search select,
+.architecture-panel .explorer-tools input {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 5px;
+}
+.search-results li {
+  border-top: var(--border);
+}
+.search-results button {
+  text-align: left;
+  padding: var(--s2);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.search-results button:hover {
+  background: var(--tint);
+}
+.search-results small {
+  display: block;
+  color: var(--muted);
+}
+.repo-tabs {
+  row-gap: 0;
+}
+.repo-tabs button {
+  white-space: nowrap;
+}
+.documentation-draft {
+  display: grid;
+  gap: var(--s2);
+  margin-block: var(--s3);
+}
+.documentation-draft textarea,
+.import-form textarea,
+.import-form select {
+  padding: var(--s2);
+  font-family: var(--mono);
+  background: var(--panel);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 5px;
+  min-width: 0;
+  width: 100%;
 }

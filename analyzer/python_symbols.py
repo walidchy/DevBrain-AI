@@ -13,6 +13,18 @@ MAX_BYTES = 64 * 1024
 MAX_TOKENS = 2048
 
 
+def annotation(node):
+    return ast.unparse(node)[:256] if node is not None else None
+
+
+def parameters(args):
+    groups = [(args.posonlyargs, "positional-only"), (args.args, "positional"),
+              ([args.vararg] if args.vararg else [], "variadic"),
+              (args.kwonlyargs, "keyword-only"), ([args.kwarg] if args.kwarg else [], "keywords")]
+    return [{"name": arg.arg, "kind": kind, "annotation": annotation(arg.annotation)}
+            for entries, kind in groups for arg in entries]
+
+
 def analyze(raw):
     if len(raw) > MAX_BYTES:
         return {"status": "limit_exceeded"}
@@ -41,9 +53,9 @@ def analyze(raw):
 
     definitions = []
     imports = []
-    pending = [(tree, "")]
+    pending = [(tree, "", None)]
     while pending:
-        node, scope = pending.pop()
+        node, scope, parent = pending.pop()
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             scope = f"{scope}.{node.name}" if scope else node.name
             kind = {
@@ -54,11 +66,17 @@ def analyze(raw):
             definitions.append(
                 {
                     "name": scope,
+                    "parent": parent,
+                    "method": parent is not None and definitions[parent]["kind"] == "class" and kind != "class",
+                    "parameters": parameters(node.args) if hasattr(node, "args") else [],
+                    "returns": annotation(getattr(node, "returns", None)),
+                    "decorators": [annotation(d.func if isinstance(d, ast.Call) else d) for d in node.decorator_list],
                     "kind": kind,
                     "start_line": node.lineno,
                     "end_line": node.end_lineno,
                 }
             )
+            parent = len(definitions) - 1
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             module = None
             if isinstance(node, ast.ImportFrom):
@@ -75,17 +93,22 @@ def analyze(raw):
                     }
                 )
         pending.extend(
-            (child, scope) for child in reversed(list(ast.iter_child_nodes(node)))
+            (child, scope, parent) for child in reversed(list(ast.iter_child_nodes(node)))
         )
     return {
         "status": "ok",
         "sha256": digest,
         "definitions": definitions,
         "imports": imports,
+        "exports": [],
+        "parser": "cpython-ast/" + sys.version.split()[0],
     }
 
 
 if __name__ == "__main__":
-    result = analyze(sys.stdin.buffer.read(MAX_BYTES + 1))
+    try:
+        result = analyze(sys.stdin.buffer.read(MAX_BYTES + 1))
+    except (RecursionError, MemoryError):
+        result = {"status": "limit_exceeded"}
     print(json.dumps(result, separators=(",", ":")))
     sys.exit(0 if result["status"] == "ok" else 1)

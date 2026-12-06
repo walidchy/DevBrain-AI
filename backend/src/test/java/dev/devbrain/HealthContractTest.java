@@ -35,6 +35,6 @@ class HealthContractTest {
     }
 
     @Test void configurationIsPrivate() throws Exception {
-        assertThat(get("/actuator/env").statusCode()).isEqualTo(404);
+        assertThat(get("/actuator/env").statusCode()).isEqualTo(401);
     }
 }

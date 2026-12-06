@@ -7,8 +7,8 @@ import { useWorkspace } from "./WorkspaceData";
 import { Dialog } from "./Dialog";
 import CatalogTable from "./CatalogTable";
 export default function RepositoryLibrary() {
-  const { items, locked, error, unlock, refresh } = useWorkspace(),
-    [form, open] = useState(false),
+  const { items, locked, error, unlock, refresh, importPath, requestImport } =
+      useWorkspace(),
     [busy, wait] = useState(false),
     [problem, fail] = useState(""),
     [dirty, mark] = useState(false);
@@ -17,7 +17,7 @@ export default function RepositoryLibrary() {
       !busy &&
       (!dirty || window.confirm("Discard this repository registration?"))
     ) {
-      open(false);
+      requestImport(null);
       mark(false);
       fail("");
     }
@@ -45,7 +45,7 @@ export default function RepositoryLibrary() {
             className="button primary"
             onClick={() => {
               fail("");
-              open(true);
+              requestImport("");
             }}
           >
             <Plus />
@@ -66,8 +66,9 @@ export default function RepositoryLibrary() {
           <div>
             <h3>Unlock local workspace</h3>
             <p>
-              Use the private sign-in link from your launcher, or enter its
-              access key.
+              Sign in through the Windows launcher to keep repository names and
+              source private. Open the private link from the launcher if this
+              browser session expired.
             </p>
             <form
               className="unlock-form"
@@ -116,9 +117,15 @@ export default function RepositoryLibrary() {
           </div>
         )
       ) : (
-        !error && <div className="skeleton" role="status" aria-label="Loading repositories" />
+        !error && (
+          <div
+            className="skeleton"
+            role="status"
+            aria-label="Loading repositories"
+          />
+        )
       )}
-      {form && (
+      {items && importPath !== null && (
         <Dialog title="Import repository" onClose={close}>
           <form
             className="import-form"
@@ -131,6 +138,7 @@ export default function RepositoryLibrary() {
               <input
                 autoFocus
                 name="path"
+                defaultValue={importPath}
                 required
                 maxLength={1000}
                 placeholder="Absolute directory path"

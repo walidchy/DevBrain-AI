@@ -40,13 +40,14 @@ type Panel =
   | "Navigation"
   | null;
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
-  const { items, locked } = useWorkspace(),
+  const { items, locked, requestImport } = useWorkspace(),
     pathname = usePathname(),
     router = useRouter(),
     [panel, open] = useState<Panel>(null),
     [query, search] = useState(""),
     [compact, collapse] = useState(false),
-    [section, setSection] = useState("");
+    [section, setSection] = useState(""),
+    [lockError, setLockError] = useState("");
   useEffect(() => {
     const update = () => setSection(location.hash);
     update();
@@ -123,7 +124,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       ))}
       <button
         className="selector repo-selector"
-        title="Select repository"
+        disabled={!items}
+        title={items ? "Select repository" : "Sign in to select a repository"}
         aria-label="Select repository"
         onClick={() => {
           search("");
@@ -203,6 +205,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             <button
               className="icon-button"
               aria-label="Notifications"
+              disabled={!items}
               title="Notifications"
               onClick={() => open("Notifications")}
             >
@@ -213,7 +216,10 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
               className="icon-button"
               aria-label="Local account"
               title="Local account"
-              onClick={() => open("Local account")}
+              onClick={() => {
+                setLockError("");
+                open("Local account");
+              }}
             >
               <UserRound />
             </button>
@@ -267,19 +273,27 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
               <p>
                 {locked
                   ? "This session is locked."
-                  : "Local Windows workspace session"}
+                  : "Local owner session · expires eight hours after sign-in"}
               </p>
               {!locked && items && (
                 <button
                   className="button"
                   onClick={async () => {
-                    await fetch("/api/session", { method: "DELETE" });
-                    location.assign("/dashboard");
+                    try {
+                      if (
+                        !(await fetch("/api/session", { method: "DELETE" })).ok
+                      )
+                        throw Error();
+                      location.assign("/dashboard");
+                    } catch {
+                      setLockError("Could not lock the session. Retry.");
+                    }
                   }}
                 >
                   Lock workspace
                 </button>
               )}
+              {lockError && <p role="alert">{lockError}</p>}
             </div>
           ) : panel === "Select workspace" ? (
             <div className="dialog-body">
@@ -311,8 +325,16 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
                   autoFocus
                   value={query}
                   onChange={(e) => search(e.target.value)}
-                  aria-label="Search commands and repositories"
-                  placeholder="Find a repository or destination"
+                  aria-label={
+                    panel === "Select repository"
+                      ? "Search registered repositories"
+                      : "Search commands and repositories"
+                  }
+                  placeholder={
+                    panel === "Select repository"
+                      ? "Search by repository name"
+                      : "Find a repository or destination"
+                  }
                 />
               </label>
               <div
@@ -358,8 +380,28 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
                 ))}
                 {!(panel === "Select repository"
                   ? results.some((r) => r.href.includes("/repositories/"))
-                  : results.length) && <p>No matching destinations.</p>}
+                  : results.length) && (
+                  <p>
+                    {panel === "Select repository"
+                      ? "No registered repositories match."
+                      : "No matching destinations."}
+                  </p>
+                )}
               </div>
+              {panel === "Select repository" && items && (
+                <button
+                  className="button"
+                  onClick={() => {
+                    const path = /^(?:[A-Z]:[\\\\/]|\/)/i.test(query.trim())
+                      ? query.trim()
+                      : "";
+                    requestImport(path);
+                    go("/dashboard#repositories");
+                  }}
+                >
+                  Import local repository
+                </button>
+              )}
             </div>
           )}
         </Dialog>

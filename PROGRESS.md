@@ -1,6 +1,36 @@
 # Project progress
 
-## Release status · December 6, 2026
+## Source intelligence and workspace repair · December 6, 2026
+
+The workbench now accepts a local path from the repository selector's import action. The launcher opens the browser grant, and Spring issues a separate revocable eight-hour session. The repository explorer reads persisted Python and JS/TS syntax facts and links dependencies to their declarations. The [implementation matrix](IMPLEMENTATION_MATRIX.md) tracks the expanded release.
+
+| Repository | Parsed / supported | Symbols | Imports | Unsupported | Limit skips | Syntax errors | First / unchanged analysis | Peak combined JVM and parser RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LifeOS | 44 / 44 | 239 | 806 | 123 | 0 | 0 | 29.328 s / 0.045 s | 305.9 MiB |
+| AutoSphere | 44 / 44 | 225 | 687 | 134 | 0 | 0 | 24.890 s / 0.084 s | 308.8 MiB |
+| Sentinel AI | 34 / 40 | 200 | 482 | 17 | 6 | 0 | 15.012 s / 1.352 s | 282.4 MiB |
+
+The analysis interval begins after file scanning and includes per-file parser startup, database progress writes and publication. RSS was sampled approximately every 90 ms during the first run. The largest observed parser RSS was 86.0 MiB. The unchanged runs reused 44, 44 and 34 successful documents respectively. Sentinel AI contributed 83 symbols from 17 Python files. Direct checks compared parser hashes, preview hashes and source line limits for Python and TypeScript and for a JavaScript declaration in LifeOS. Indexed projects were read through DevBrain. Source paths and code from those projects are excluded from shared screenshots.
+
+**Limits.** The first parser contract caps files at 64 KiB. Python also has a 2,048-token limit. JSX component classification is heuristic. PHP and Java are indexed as files and await parser support. Import resolution covers relative Python and JS/TS imports, with ambiguous and unresolved results visible. The dependency UI displays a bounded file neighborhood.
+
+### Retrieval and engineering views
+
+Ten of eleven keyword queries returned matches across LifeOS, AutoSphere and Sentinel AI. Examples included authentication, reservation, payment, Joblib and PostgreSQL. The LifeOS query `axios` returned zero matches. All 30 sampled search citations matched the current authorized file hash and inclusive line bounds. Observed local API round trips ranged from 10.3 to 74.7 ms. This was a citation integrity and latency check, with no hand-labeled relevance set.
+
+The two syntax-based quality rules found 11 review candidates in LifeOS, 14 in AutoSphere and 9 in Sentinel AI. All matched the 60-line function limit. No function exceeded the parameter-count threshold in those published analysis documents. These findings identify items for review. The product has no defensive source finding engine yet.
+
+The workspace also supports editable Markdown overview export and repository-scoped improvement tasks. See [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md) and the [implementation matrix](IMPLEMENTATION_MATRIX.md) for the verification boundaries.
+
+### Verification
+
+Windows production builds and TypeScript checks passed. The local suite passed 15 JUnit cases, 8 Python analyzer cases, 3 TypeScript analyzer cases and 14 Playwright cases across Edge desktop and mobile emulation. The focused symbol check covered 16 viewport/theme combinations and four axe runs. The disposable browser fixture verified source text remains inert, stale citations are withheld, parser failures remove current facts, corrected files recover, task edits persist, and catalog removal leaves the working tree intact. The dependency review opened a verified resolved declaration in all three authorized catalogs. npm audit returned zero known vulnerabilities at the time of verification.
+
+The earlier [explorer capture](docs/design-review/after/explorer-1440.png) shows the file-focused baseline. The current [desktop dark](docs/screenshots/syntax-dark-1440.png), [desktop light](docs/screenshots/syntax-light-1440.png), [mobile dark](docs/screenshots/syntax-dark-375.png) and [mobile light](docs/screenshots/syntax-light-375.png) captures show a verified symbol range in the same disposable Orbit Ledger project.
+
+Additional fixture captures show the [dependency view](docs/screenshots/dependency-evidence.png), [text search](docs/screenshots/source-search.png) and [quality evidence](docs/screenshots/quality-evidence.png).
+
+## Earlier release status · December 6, 2026
 
 Two of the ten six-day learning milestones are complete, along with the product design checkpoint. This corresponds to the deliverables planned through day 12. The next user-facing acceptance case is to select a Python definition and open its verified source lines.
 

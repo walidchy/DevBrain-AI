@@ -56,11 +56,12 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 
 ### Import and explore
 
-1. Open the private sign-in URL in `workspace-link.txt` under the state directory printed by the launcher. Opening that URL exchanges the fragment for a browser session and removes the fragment from the address bar. The link rotates on each launch. Keep it private.
+1. The launcher opens your browser. To sign in again, open the private URL in `workspace-link.txt` under the state directory printed by the launcher. Opening that URL exchanges the fragment for a browser session and removes the fragment from the address bar. The link rotates on each launch. Keep it private.
 2. On **Workspace overview**, choose **Import repository** above the repository table. Enter the absolute path of a local Git working tree, an optional name and a description. **Authorize and scan** grants read access to that directory and queues its first index.
 3. **Overview** shows file counts, source lines, language distribution by file count, manifests, technology evidence and first-parent commits. **Explorer** supports directory expansion, filename search, language filters, adjustable tree width and line-numbered previews. Copy code copies the complete verified file.
-4. **Refresh index** compares the current working tree with the last successful scan. **Scan history** shows actual visited and indexed counts and file changes. Cancel a pending or running scan to keep the previous index.
-5. **Settings** shows the location, import date and latest successful scan. Archive disables new scans and previews. Removal deletes the catalog entry and its derived data. The working tree stays on disk.
+4. In **Explorer**, switch to **Symbols** or press **Alt+S**. Search a name or use the file outline. Selecting a definition opens its verified start line and highlights the range. The **Dependencies** tab shows direct file relationships with source evidence.
+5. **Refresh index** compares the current working tree with the last successful scan. **Scan history** shows actual visited and indexed counts and file changes. Cancel a pending or running scan to keep the previous index.
+6. **Settings** shows the location, import date and latest successful scan. Archive disables new scans and previews. Removal deletes the catalog entry and its derived data. The working tree stays on disk.
 
 ![Repository overview with the disposable Orbit Ledger fixture](docs/screenshots/repository-overview.png)
 
@@ -70,7 +71,7 @@ Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered reposit
 
 ### Configuration and development
 
-The launcher owns the loopback addresses and ports above. Leave framework overrides such as `SPRING_DATASOURCE_*` and `SERVER_*` unset when using it. Database settings, pool limits and health exposure live in `backend/src/main/resources/application.properties`. No API key, dotenv file, GPU, Python environment or Docker daemon is needed.
+The launcher owns the loopback addresses and ports above. Leave framework overrides such as `SPRING_DATASOURCE_*` and `SERVER_*` unset when using it. Database settings, pool limits and health exposure live in `backend/src/main/resources/application.properties`. The core stack uses local CPU execution. Python 3.13 runs the standard-library analyzer and requires no virtual environment.
 
 For frontend hot reload, stop the stack, run `npm.cmd run dev` in `frontend` and visit port 3100. The shell remains usable and reports the disconnected backend. For a separate database, apply the numbered SQL files in `scripts/database/migrations` in order with psql as the migration owner. Grant the runtime login schema USAGE and table DML as shown in `bootstrap.sql`. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `DEVBRAIN_DB_PASSWORD` and a random 64-character lowercase hex `DEVBRAIN_ACCESS_TOKEN` in the backend process environment. The launcher handles this automatically on Windows. Keep passwords and workspace keys out of shell history and Git.
 
@@ -99,14 +100,14 @@ To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` ins
 
 ## Try Python symbol extraction
 
-Milestone 3 has a standalone analyzer for development. With Python 3.13 installed, run this from the DevBrain checkout in PowerShell. The running workspace still uses the existing file index.
+Milestone 3 has a standalone analyzer for development. With Python 3.13 installed, run this from the DevBrain checkout in PowerShell. The same extraction is used for Python files in the running workspace. Refresh an existing repository to populate its syntax results.
 
 ```powershell
 'def health(): return True' | python -I -B analyzer/python_symbols.py
 python -I -B -m unittest discover -s analyzer/tests -v
 ```
 
-The first command reports a function named `health` spanning lines 1–1, alongside the SHA-256 of the actual bytes received. The tool accepts one UTF-8 input on standard input. It returns definitions, import declarations and inclusive line ranges. Syntax errors, invalid encoding and excess input have distinct statuses. Python is optional for launching the web application.
+The first command reports a function named `health` spanning lines 1–1, alongside the SHA-256 of the actual bytes received. The tool accepts one UTF-8 input on standard input. It returns definitions, import declarations and inclusive line ranges. Syntax errors, invalid encoding and excess input have distinct statuses. Install Python 3.13 for integrated Python analysis. The TypeScript compiler comes from the frontend lockfile. The launcher opens a private sign-in link and the API issues an eight-hour revocable browser session.
 
 ## Source guide
 
@@ -120,5 +121,9 @@ The first command reports a function named `health` spanning lines 1–1, alongs
 | `.github/workflows` | Automated verification definition |
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for boundaries and decisions, [ROADMAP.md](ROADMAP.md) for the 60-day plan, [LEARNING.md](LEARNING.md) for a guided code tour, and [PROGRESS.md](PROGRESS.md) for verification evidence.
+
+The **Search** tab opens scoped, hash-verified keyword matches. **Quality** reports long functions and broad signatures. **Documentation** generates an editable Markdown overview from the current catalog. **Improvements** stores repository-scoped tasks with statuses and priorities.
+
+See [SECURITY.md](SECURITY.md), [API.md](API.md), [DATABASE.md](DATABASE.md), [DEPLOYMENT.md](DEPLOYMENT.md), [TESTING.md](TESTING.md) and [AI.md](AI.md) for module-specific details. The [implementation matrix](IMPLEMENTATION_MATRIX.md) records outstanding release criteria.
 
 The [design system](DESIGN_SYSTEM.md) describes the shared tokens and interaction patterns. The [design review](docs/design-review/README.md) includes paired browser captures, accessibility results and cold-load measurements.

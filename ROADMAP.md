@@ -1,6 +1,6 @@
 # Sixty-day development roadmap
 
-Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Milestones one and two are implemented and verified locally. The remaining entries are planned acceptance criteria.
+Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Progress against the expanded release is tracked in the [implementation matrix](IMPLEMENTATION_MATRIX.md).
 
 **Cadence for every milestone.** Day one studies the concepts using the previous release. Day two records the architecture decision, threat boundary, acceptance cases and expected cost on the laptop. Days three and four implement a narrow end-to-end feature. Day five runs automated tests and the manual journey. Day six updates the five project documents, traces the actual source with examples in LEARNING.md, completes the exercise and records evidence and limitations in PROGRESS.md. Create the milestone Git commit only after verification passes. Never push or edit an analyzed repository.
 
@@ -39,15 +39,14 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 ### 3 · Source indexing and syntax
 
-**In progress.** The standalone Python extractor returns qualified definitions, imports, byte identity and inclusive line ranges. Tests cover nested and multiline definitions, Unicode, CRLF, error handling and inert input. The catalog integration, stored spans, TypeScript subset and symbol browser are still open. The day 18 acceptance journey requires opening a verified source span from the workspace.
+**Implemented slice.** The JVM publishes versioned Python, TypeScript and JavaScript source facts from bounded parser subprocesses. The explorer searches definitions and opens verified ranges. Python's AST supplies decorators, annotations and nesting. The pinned TypeScript compiler parses JavaScript, TypeScript and JSX-family files with the same syntax library already installed for the web build. PHP, Java and richer semantic analysis remain open for the expanded product.
 
-**Concepts and design.** Immutable snapshots, content hashes, parse trees, source offsets and incremental invalidation. Use Python AST for Python symbols and Tree-sitter for a small supported TypeScript subset. The bounded analyzer reads filtered bytes as data.
+**Study and verify.** Trace a selected function from AST through PostgreSQL to the verified preview. Compare a changed file with an unchanged refresh, and inspect discarded ranges after a syntax failure. See the [learning exercises](LEARNING.md).
 
-**Build and read.** Extend the existing file fingerprints with definitions, imports and source spans. Add a symbol browser. Trace one function from parser node through the result contract to the UI.
-
-**Verify and practice.** Use Pytest fixtures for syntax errors, Unicode, CRLF and stable lines. Rerun one unchanged and one edited file and inspect index updates. Compare a multiline definition with a regex result. Document language coverage and unresolved constructs.
 
 ### 4 · Architecture explorer
+
+**Implemented slice.** The file dependency view links incoming and outgoing relative import evidence to verified source. Graph layouts, cycle grouping and broader relationships remain open.
 
 **Concepts and design.** Directed graphs, adjacency lists, strongly connected components and layout cost. NetworkX handles tested graph algorithms, React Flow supports interactive node navigation, and Monaco opens read-only source ranges.
 
@@ -65,6 +64,8 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 ### 6 · Semantic code search
 
+**Implemented lexical baseline.** PostgreSQL stores stemmed terms for overlapping line ranges and ranks repository-scoped results. AST chunking, embeddings, semantic ranking and hybrid evaluation remain open.
+
 **Concepts and design.** Lexical scoring, chunk boundaries, vector similarity and retrieval recall. Establish a lexical baseline, then add a small CPU Sentence Transformer and pgvector in the existing database. Record model ID, size, license and retrieval cost before adoption.
 
 **Build and read.** Index filtered chunks with line spans and stream bounded embedding batches. Search within a selected workspace and snapshot. Trace one query from candidate selection through ranking to a citation.
@@ -81,6 +82,8 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 ### 8 · Quality, security and debt
 
+**Implemented slice.** Code Quality measures function length and parameter count. Improvements stores user-authored tasks with status and priority. Defensive source analysis, automatic finding conversion and additional metrics remain open.
+
 **Concepts and design.** Explainable static rules, precision, false positives, severity and stable finding identities. Start with narrow defensive rules over syntax already indexed.
 
 **Build and read.** Show complexity and maintainability issues, defensive security findings, evidence spans, triage state and debt trends. Trace a rule match through deduplication and status history.
@@ -88,6 +91,8 @@ The product-quality checkpoint applies to the foundation and every available rep
 **Verify and practice.** Test positive and negative fixtures, suppressed findings, repeat analysis and ownership enforcement. Manually review a false positive and refine the rule. Explain the rule's blind spots. Findings are advisory, with no automatic source edits.
 
 ### 9 · Documentation and evaluation
+
+**Implemented slice.** Documentation generates an editable Markdown overview from catalog data and technology evidence. API and schema guides and the evaluation lab remain open.
 
 **Concepts and design.** Evidence-backed summaries, retrieval recall at k, citation correctness, reproducible sampling and evaluation drift.
 

@@ -14,6 +14,8 @@ type Data = {
   locked: boolean;
   error: string;
   refresh: () => Promise<void>;
+  importPath: string | null;
+  requestImport: (path: string | null) => void;
   unlock: (token: string) => Promise<void>;
 };
 const Context = createContext<Data | null>(null);
@@ -27,6 +29,7 @@ export default function WorkspaceData({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Repository[] | null>(null),
     [locked, setLocked] = useState(false),
     [error, setError] = useState("");
+  const [importPath, requestImport] = useState<string | null>(null);
   const refresh = useCallback(async () => {
     try {
       setItems(await api<Repository[]>());
@@ -72,11 +75,29 @@ export default function WorkspaceData({ children }: { children: ReactNode }) {
       } else void refresh();
     }
     enter();
+    const onFocus = () => {
+      if (!new URLSearchParams(location.hash.slice(1)).has("access"))
+        void refresh();
+    };
+    window.addEventListener("focus", onFocus);
     window.addEventListener("hashchange", enter);
-    return () => window.removeEventListener("hashchange", enter);
+    return () => {
+      window.removeEventListener("hashchange", enter);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [refresh, unlock, pathname]);
   return (
-    <Context.Provider value={{ items, locked, error, refresh, unlock }}>
+    <Context.Provider
+      value={{
+        items,
+        locked,
+        error,
+        refresh,
+        unlock,
+        importPath,
+        requestImport,
+      }}
+    >
       {children}
     </Context.Provider>
   );

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import {
   mkdtemp,
@@ -59,6 +60,17 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
   try {
     await write("src/telemetry.ts", code);
     await write(
+      "src/quality.ts",
+      "export function longFunction() {\n" +
+        "  // review fixture\n".repeat(62) +
+        "  return 1;\n}\n",
+    );
+    await write(
+      "src/reader.py",
+      "\n".repeat(101) +
+        "def read_sensor(\n    value: int,\n) -> int:\n    return value\n",
+    );
+    await write(
       "src/main.ts",
       'export { latestBySensor } from "./telemetry";\n',
     );
@@ -107,7 +119,15 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await page.goto("/dashboard");
     await page.getByLabel("Workspace access key").fill(token);
     await page.getByRole("button", { name: "Unlock", exact: true }).click();
-    await page.getByRole("button", { name: "Import repository" }).click();
+    if (info.project.name === "mobile")
+      await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Select repository" }).click();
+    await page.getByLabel("Search registered repositories").fill(root);
+    await expect(
+      page.getByText("No registered repositories match."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Import local repository" }).click();
+    await expect(page.getByLabel("Local Git directory")).toHaveValue(root);
     await page.getByLabel("Local Git directory").fill(root);
     await page.getByLabel(/^Name/).fill("Orbit Ledger");
     await page
@@ -120,7 +140,7 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       url = "/api/v1/repositories/" + repo;
     await expect(
       page.getByRole("heading", { name: "Language distribution" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     expect((await request.get(url)).status()).toBe(401);
     expect(
       (
@@ -159,6 +179,7 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
         await page.screenshot({
           path: path.join(process.env.DEVBRAIN_SCREENSHOTS, name + ".png"),
           animations: "disabled",
+          scale: "css",
           fullPage: true,
         });
       }
@@ -187,15 +208,196 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await page.getByRole("button", { name: "src", exact: true }).click();
     await page.emulateMedia({ colorScheme: "light" });
     await screenshot("source-explorer");
+    await page.keyboard.press("Alt+s");
+    const symbolQuery = page.getByLabel("Search repository symbols");
+    await expect(symbolQuery).toBeFocused();
+    await symbolQuery.fill("latestBySensor");
+    const symbol = page.getByRole("button", { name: /latestBySensor.*L8/ });
+    await symbol.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "8",
+    );
+    await expect(page.locator(".selected-line").first()).toContainText(
+      "export function latestBySensor",
+    );
+    await expect(page.locator(".symbol-metadata")).toContainText("readings");
+    await expect(page.locator("details.file-bindings summary")).toContainText(
+      "exports (2)",
+    );
+    if (info.project.name === "desktop" && process.env.DEVBRAIN_SCREENSHOTS) {
+      for (const theme of ["dark", "light"] as const) {
+        await page.emulateMedia({
+          colorScheme: theme,
+          reducedMotion: "reduce",
+        });
+        for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 900 });
+          const dimensions = await page.evaluate(() => ({
+            view: innerWidth,
+            page: document.documentElement.scrollWidth,
+            overflowing: Array.from(document.querySelectorAll("body *"))
+              .filter((e) => {
+                const box = e.getBoundingClientRect();
+                return box.right > innerWidth + 1 && !e.closest(".code-scroll");
+              })
+              .slice(0, 6)
+              .map((e) => e.tagName + "." + e.className),
+          }));
+          expect(
+            dimensions.page,
+            theme + " at " + width + "px: " + dimensions.overflowing.join(", "),
+          ).toBeLessThanOrEqual(dimensions.view);
+          if ([375, 1440].includes(width)) {
+            const audit = await new AxeBuilder({ page })
+              .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+              .analyze();
+            expect(
+              audit.violations.map((i) => [i.id, i.nodes.map((n) => n.target)]),
+            ).toEqual([]);
+            await page.screenshot({
+              path: path.join(
+                process.env.DEVBRAIN_SCREENSHOTS,
+                "syntax-" + theme + "-" + width + ".png",
+              ),
+              fullPage: true,
+              scale: "css",
+            });
+          }
+        }
+      }
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBeTruthy();
+    await symbolQuery.fill("read_sensor");
+    await page.getByRole("button", { name: /read_sensor.*L102/ }).click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "102",
+    );
+    await expect(page.locator(".selected-line")).toHaveCount(4);
+    await expect(page.locator(".symbol-metadata")).toContainText(
+      "Returns · int",
+    );
+    await symbolQuery.fill("latestBySensor");
+    await symbol.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "8",
+    );
+    await page
+      .getByRole("button", { name: "Dependencies", exact: true })
+      .click();
+    await page.getByLabel("Find dependency file").fill("main.ts");
+    await page
+      .getByRole("button", { name: "src/main.ts", exact: true })
+      .click();
+    await expect(page.locator(".dependency-columns")).toContainText(
+      "src/telemetry.ts",
+    );
+    await screenshot("dependency-evidence");
+    await screenshot("dependency-evidence");
+    await page.getByRole("button", { name: "L1 evidence" }).click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "1",
+    );
+    await page.keyboard.press("Alt+s");
+    await symbolQuery.fill("latestBySensor");
+    await symbol.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "8",
+    );
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByLabel("Keywords").fill("latest sensor");
+    await page.getByLabel("Path contains").fill("telemetry.ts");
+    await page
+      .getByRole("button", { name: "Search", exact: true })
+      .last()
+      .click();
+    await expect(page.locator(".search-results")).toContainText("telemetry.ts");
+    await screenshot("source-search");
+    await page
+      .locator(".search-results")
+      .getByRole("button", { name: /telemetry.ts/ })
+      .click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "1",
+    );
+    await page.keyboard.press("Alt+s");
+    await symbolQuery.fill("latestBySensor");
+    await symbol.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "8",
+    );
+    await page.getByRole("button", { name: "Quality", exact: true }).click();
+    const qualityResult = page.getByRole("button", {
+      name: /longFunction.*65 lines/,
+    });
+    await expect(qualityResult).toBeVisible();
+    await screenshot("quality-evidence");
+    await qualityResult.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "1",
+    );
+    await page
+      .getByRole("button", { name: "Documentation", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Generate overview" }).click();
+    await expect(page.getByLabel("Markdown draft")).toHaveValue(
+      /# Orbit Ledger/,
+    );
+    const downloaded = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download Markdown" }).click();
+    expect((await downloaded).suggestedFilename()).toBe(
+      "devbrain-repository-draft.md",
+    );
+    await page
+      .getByRole("button", { name: "Improvements", exact: true })
+      .click();
+    await page.getByRole("button", { name: "New task", exact: true }).click();
+    await page.getByLabel("Task title").fill("Review the long function");
+    await page.getByRole("button", { name: "Save task" }).click();
+    await page
+      .getByRole("button", { name: /Review the long function/ })
+      .click();
+    await page.getByRole("dialog").getByLabel("Status").selectOption("Done");
+    await page.getByRole("button", { name: "Save task" }).click();
+    await expect(
+      page.getByRole("button", { name: /Review the long function.*Done/ }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: /Review the long function/ })
+      .click();
+    await page.getByRole("button", { name: "Delete task" }).click();
+    await page.getByRole("button", { name: "Confirm task deletion" }).click();
+    await expect(
+      page.getByText("No matching improvement tasks."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Explorer", exact: true }).click();
+    await page.getByRole("button", { name: "Symbols", exact: true }).click();
+    await symbolQuery.fill("latestBySensor");
+    await symbol.click();
+    await expect(page.locator(".selected-line").first()).toHaveAttribute(
+      "data-line",
+      "8",
+    );
     const source = tree.find(
       (f: { path: string }) => f.path === "src/telemetry.ts",
     );
     await write("src/telemetry.ts", code + "// Revised fixture\n");
+    await symbol.click();
+    await expect(page.locator(".viewer [role=alert]")).toContainText(
+      /changed|refresh/i,
+    );
+    await expect(page.locator(".selected-line")).toHaveCount(0);
     await write("src/added.ts", "export const interval = 30;\n");
     await unlink(path.join(root, "src/theme.css"));
     expect(
@@ -212,6 +414,30 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       return await (await session.get(statusUrl)).json();
     }
     const diff = await rescan("Completed");
+    const saved = await (
+      await session.get(url + "/files/" + source.id + "/syntax")
+    ).json();
+    expect(saved.status).toBe("ok");
+    await write("src/telemetry.ts", "export function invalid(");
+    await rescan("Completed");
+    const broken = await (
+      await session.get(url + "/files/" + source.id + "/syntax")
+    ).json();
+    expect(broken.status).toBe("syntax_error");
+    expect(broken.facts).toBeNull();
+    expect(
+      await (await session.get(url + "/symbols?q=latestBySensor")).json(),
+    ).toEqual([]);
+    await write("src/telemetry.ts", code + "// Revised fixture\n");
+    await rescan("Completed");
+    const recovered = await (
+      await session.get(url + "/files/" + source.id + "/syntax")
+    ).json();
+    expect(
+      recovered.facts.definitions.some(
+        (d: { name: string }) => d.name === "latestBySensor",
+      ),
+    ).toBeTruthy();
     expect(diff).toMatchObject({
       added: 1,
       modified: 1,
@@ -252,6 +478,8 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     );
     expect(cookie?.httpOnly).toBe(true);
     expect(cookie?.sameSite).toBe("Strict");
+    expect(cookie?.value).not.toBe(token);
+    expect(cookie?.expires).toBeGreaterThan(Date.now() / 1000);
     expect(
       (
         await session.delete("/api/session", {
@@ -263,6 +491,13 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       204,
     );
     expect((await session.get("/api/v1/repositories")).status()).toBe(401);
+    expect(
+      (
+        await request.get("http://127.0.0.1:8180/api/v1/repositories", {
+          headers: { Authorization: "Bearer " + cookie?.value },
+        })
+      ).status(),
+    ).toBe(401);
     repo = "";
     expect(await readFile(path.join(root, "src/telemetry.ts"), "utf8")).toBe(
       code + "// Revised fixture\n",

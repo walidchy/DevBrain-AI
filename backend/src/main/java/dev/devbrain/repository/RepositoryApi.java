@@ -116,7 +116,12 @@ class RepositoryApi {
 
   @GetMapping("/{id}/files/{file}/content")
   Map<String, String> content(@PathVariable UUID id, @PathVariable UUID file) {
-    return Map.of("content", catalog.preview(id, file));
+    String text = catalog.preview(id, file);
+    return Map.of(
+        "content",
+        text,
+        "hash",
+        SourcePolicy.hash(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
   }
 
   @ExceptionHandler(ResponseStatusException.class)

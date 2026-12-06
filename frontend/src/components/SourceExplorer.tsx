@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   ChevronRight,
   Clipboard,
@@ -13,6 +13,9 @@ import {
   Search,
 } from "lucide-react";
 import { api, size, type SourceFile } from "@/lib/catalog";
+
+import SymbolPanel from "./SymbolPanel";
+import type { FileSyntax, Hit } from "@/lib/syntax";
 
 type Tree = { dirs: Map<string, Tree>; files: SourceFile[] };
 function build(files: SourceFile[]) {
@@ -143,9 +146,11 @@ export default function SourceExplorer({
   files,
   selected,
   choose,
+  citation,
 }: {
   repo: string;
   files: SourceFile[];
+  citation?: { start_line: number; end_line: number; hash: string } | null;
   selected: SourceFile | null;
   choose: (f: SourceFile) => void;
 }) {
@@ -177,6 +182,60 @@ export default function SourceExplorer({
       ),
     [files, query, lang],
   );
+  const [mode, setMode] = useState<"Files" | "Symbols">("Files");
+  const [hit, setHit] = useState<Hit | null>(null);
+  const [syntax, setSyntax] = useState<FileSyntax | null>(null),
+    [syntaxError, setSyntaxError] = useState("");
+  const startLine = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        setMode("Symbols");
+        document
+          .querySelector<HTMLInputElement>(
+            '[aria-label="Search repository symbols"]',
+          )
+          ?.focus();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  useEffect(() => {
+    let current = true;
+    setSyntax(null);
+    setSyntaxError("");
+    if (selected)
+      api<FileSyntax>("/" + repo + "/files/" + selected.id + "/syntax")
+        .then((v) => {
+          if (current && v.hash === selected.hash) setSyntax(v);
+          else if (current)
+            setSyntaxError("The file outline changed. Refresh the index.");
+        })
+        .catch(() => {
+          if (current) setSyntaxError("File outline unavailable.");
+        });
+    return () => {
+      current = false;
+    };
+  }, [repo, selected, retry]);
+  function pickSymbol(value: Hit) {
+    const file = files.find((f) => f.id === value.file_id);
+    if (!file || file.hash !== value.hash) {
+      fail("Source version changed. Refresh the index.");
+      return;
+    }
+    show(null);
+    setHit(value);
+    choose(file);
+    refresh((n) => n + 1);
+  }
+  const range = hit ?? citation;
+  const definition =
+    hit && syntax?.hash === hit.hash
+      ? syntax.facts?.definitions[hit.symbol_id]
+      : null;
   const [details, setDetails] = useState(false);
   const next = useMemo(() => nextLevel(tree, opened), [tree, opened]);
   useEffect(() => {
@@ -186,9 +245,21 @@ export default function SourceExplorer({
     turn(0);
     copy("");
     if (selected)
-      api<{ content: string }>(`/${repo}/files/${selected.id}/content`)
+      api<{ content: string; hash: string }>(
+        `/${repo}/files/${selected.id}/content`,
+      )
         .then((v) => {
-          if (current) show(v.content);
+          if (!current) return;
+          if (
+            v.hash !== selected.hash ||
+            (range && range.hash !== v.hash) ||
+            (hit && (v.hash !== hit.hash || hit.file_id !== selected.id))
+          ) {
+            fail("Source version changed. Refresh the index.");
+            return;
+          }
+          turn(range ? Math.floor((range.start_line - 1) / 100) : 0);
+          show(v.content);
         })
         .catch((e) => {
           if (current) fail(e.message);
@@ -196,7 +267,10 @@ export default function SourceExplorer({
     return () => {
       current = false;
     };
-  }, [repo, selected, retry]);
+  }, [repo, selected, retry, hit, range]);
+  useEffect(() => {
+    if (range && content !== null) startLine.current?.focus();
+  }, [range, content]);
   const lines = useMemo(() => content?.split(/\r\n|\n|\r/) ?? [], [content]);
   const pages = Math.max(1, Math.ceil(lines.length / 100));
   return (
@@ -239,32 +313,61 @@ export default function SourceExplorer({
         style={{ gridTemplateColumns: width + "% minmax(0,1fr)" }}
       >
         <div className="tree">
-          <div className="tree-heading">
-            <strong>Files</strong>
-            {!query && !lang && next.length > 0 && (
-              <button onClick={() => setOpened(new Set([...opened, ...next]))}>
-                Expand level
+          <div className="outline-switch" aria-label="Explorer navigation">
+            {(["Files", "Symbols"] as const).map((v) => (
+              <button
+                key={v}
+                aria-pressed={mode === v}
+                title={v === "Symbols" ? "Symbols (Alt+S)" : v}
+                onClick={() => setMode(v)}
+              >
+                {v}
               </button>
-            )}
+            ))}
           </div>
-          {!tree.dirs.size && !tree.files.length ? (
-            <p>No matching files.</p>
-          ) : (
-            <Branch
-              node={tree}
-              prefix=""
-              opened={opened}
-              toggle={(p) =>
-                setOpened((old) => {
-                  const next = new Set(old);
-                  if (!next.delete(p)) next.add(p);
-                  return next;
-                })
-              }
-              choose={choose}
-              selected={selected?.id}
-              filter={!!query || !!lang}
+          {mode === "Symbols" ? (
+            <SymbolPanel
+              repo={repo}
+              file={selected}
+              syntax={syntax}
+              problem={syntaxError}
+              pick={pickSymbol}
             />
+          ) : (
+            <>
+              <div className="tree-heading">
+                <strong>Files</strong>
+                {!query && !lang && next.length > 0 && (
+                  <button
+                    onClick={() => setOpened(new Set([...opened, ...next]))}
+                  >
+                    Expand level
+                  </button>
+                )}
+              </div>
+              {!tree.dirs.size && !tree.files.length ? (
+                <p>No matching files.</p>
+              ) : (
+                <Branch
+                  node={tree}
+                  prefix=""
+                  opened={opened}
+                  toggle={(p) =>
+                    setOpened((old) => {
+                      const next = new Set(old);
+                      if (!next.delete(p)) next.add(p);
+                      return next;
+                    })
+                  }
+                  choose={(f) => {
+                    setHit(null);
+                    choose(f);
+                  }}
+                  selected={selected?.id}
+                  filter={!!query || !!lang}
+                />
+              )}
+            </>
           )}
         </div>
         <div className="viewer">
@@ -325,6 +428,59 @@ export default function SourceExplorer({
                 {selected.language} · {size(selected.size)} · {selected.lines}{" "}
                 lines · SHA-256 {selected.hash.slice(0, 12)}
               </div>
+              {definition && content !== null && (
+                <div className="symbol-metadata">
+                  <strong>{definition.name}</strong>
+                  <span>
+                    {definition.method ? "method" : definition.kind} · lines{" "}
+                    {definition.start_line}–{definition.end_line}
+                  </span>
+                  {definition.decorators.map((d, i) => (
+                    <code key={i}>@{d}</code>
+                  ))}
+                  {!!definition.parameters.length && (
+                    <span>
+                      Parameters ·{" "}
+                      {definition.parameters
+                        .map(
+                          (p) =>
+                            p.name + (p.annotation ? ": " + p.annotation : ""),
+                        )
+                        .join(", ")}
+                    </span>
+                  )}
+                  {definition.returns && (
+                    <span>Returns · {definition.returns}</span>
+                  )}
+                </div>
+              )}
+              {content !== null && syntax?.facts && (
+                <details className="file-bindings">
+                  <summary>
+                    Imports ({syntax.facts.imports.length}) and exports (
+                    {syntax.facts.exports.length})
+                  </summary>
+                  {(["imports", "exports"] as const).map((k) => (
+                    <div key={k}>
+                      <strong>{k}</strong>
+                      {syntax.facts![k].length ? (
+                        <ul>
+                          {syntax.facts![k].map((b, i) => (
+                            <li key={i}>
+                              {b.name}
+                              {b.alias ? " as " + b.alias : ""}{" "}
+                              {b.module && " · " + b.module} · L{b.start_line}–
+                              {b.end_line}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p>None recorded.</p>
+                      )}
+                    </div>
+                  ))}
+                </details>
+              )}
               {details && (
                 <dl className="file-details">
                   <dt>SHA-256</dt>
@@ -360,7 +516,23 @@ export default function SourceExplorer({
                       {lines
                         .slice(page * 100, page * 100 + 100)
                         .map((line, i) => (
-                          <div key={i}>
+                          <div
+                            key={i}
+                            data-line={page * 100 + i + 1}
+                            tabIndex={-1}
+                            ref={
+                              range?.start_line === page * 100 + i + 1
+                                ? startLine
+                                : undefined
+                            }
+                            className={
+                              range &&
+                              page * 100 + i + 1 >= range.start_line &&
+                              page * 100 + i + 1 <= range.end_line
+                                ? "selected-line"
+                                : undefined
+                            }
+                          >
                             <span className="line-no">
                               {page * 100 + i + 1}
                             </span>

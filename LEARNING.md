@@ -115,3 +115,27 @@ Further reading covers Git ignore precedence, repository layout and handle-relat
 Read [python_symbols.py](analyzer/python_symbols.py) alongside its [CLI tests](analyzer/tests/test_python_symbols.py). Look at the test containing `Café.read`. Its decorator is on line 2, the `async def` starts on line 3 and the body ends on line 6. Python's AST supplies the start and end. The walker carries the enclosing name down through child nodes to produce `Café.read.inner`. A relative import records its dots and alias so a future resolver can decide which module it refers to.
 
 **Exercise.** Insert a blank line before the nested function in the fixture. Predict which start and end positions move and whether the digest changes. Then compare LF with CRLF for the same text. Both encodings produce the same logical line ranges, while SHA-256 identifies the exact bytes supplied to the parser.
+
+## Follow syntax facts into the workspace
+
+| Concept | What DevBrain does | Exercise |
+| --- | --- | --- |
+| Lexical analysis and tokens | Python's tokenizer reads source into names, punctuation and structural tokens such as indentation. It caps the token count before parsing. | Compare a function written on one line with the same function written across an indented block. Count the tokenizer entries with Python's standard library. |
+| Parser and AST | Python AST applies the Python grammar. The TypeScript compiler builds the tree for TS, JS, TSX and JSX. Both supply locations for grammar nodes. | Compare a multiline function declaration and a string containing the word function. Only the declaration adds a symbol. |
+| Tree traversal and symbol tables | The analyzers carry parent ordinals and qualified names through nested definitions. Their persisted index supports repository-scoped name search. | Move an inner function into a class and compare its qualified name and parent ordinal. |
+| Syntax and semantics | Import declarations describe the source. A local match based on inferred extensions is heuristic. React component candidates use a capitalized function name in a JSX-capable file. | Add two files that share a basename with different extensions and check the ambiguous dependency result. |
+| Source locations and hashing | Start and end lines are inclusive. Java checks the parser digest against the published file, and the preview checks disk before highlighting. | Change a file without refreshing. Open the earlier symbol and observe the stale-file warning. |
+| Incremental analysis and database relationships | Migration 003 adds a syntax run linked to the scan and an analysis document linked to each indexed file. Cache identity combines file ID, hash and parser contract. | Refresh an unchanged test repository and compare reused counts and elapsed time. |
+| Inter-process communication and parser security | `SyntaxParser` streams source on stdin, bounds the result on stdout and closes a stalled process after its deadline. JSON validation checks bounds and parent ordinals. | Read the timeout test, then run the fixture containing a top-level statement that would write a file if executed. Check the fixture directory afterwards. |
+
+Study [SyntaxParser.java](backend/src/main/java/dev/devbrain/repository/SyntaxParser.java), [SyntaxIndex.java](backend/src/main/java/dev/devbrain/repository/SyntaxIndex.java), [the syntax migration](scripts/database/migrations/003_syntax.sql) and [SourceExplorer.tsx](frontend/src/components/SourceExplorer.tsx). Parser API references are available in the [Python AST docs](https://docs.python.org/3.13/library/ast.html) and the [TypeScript Compiler API overview](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API).
+
+## Search, inspection and engineering tasks
+
+Read [TextSearchIndex.java](backend/src/main/java/dev/devbrain/repository/TextSearchIndex.java) and [SearchApi.java](backend/src/main/java/dev/devbrain/repository/SearchApi.java). Full-text search normalizes words into lexemes. A GIN index maps lexemes back to chunks. Search ranks matches and returns file hashes and line ranges. The result reaches the same read-only source viewer used by a symbol.
+
+**Exercise.** Put two search terms on either side of a 28-line boundary in a disposable file, refresh and query them together. Compare the results with terms placed farther apart. Explain how overlap helps and how a structural chunk could improve the boundary.
+
+Read [QualityApi.java](backend/src/main/java/dev/devbrain/repository/QualityApi.java) and [ImprovementApi.java](backend/src/main/java/dev/devbrain/repository/ImprovementApi.java). Function length measures the distance between two source locations. A finding identifies a review candidate. An improvement task records an engineering decision with its own status and priority.
+
+**Exercise.** Create a disposable seven-parameter function. Check the reported count, then create a task and document when a broader signature is justified. Change the signature, refresh and compare what happened to the computed finding and the persisted task.

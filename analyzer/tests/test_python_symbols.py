@@ -83,6 +83,16 @@ class PythonSymbolsTest(unittest.TestCase):
     def test_valid_source_with_a_parser_warning_returns_only_json(self):
         self.assertEqual(extract(b'x = "\\z"\n')["status"], "ok")
 
+    def test_signature_metadata_and_parent_identity(self):
+        raw = b"class Reader:\n    @staticmethod\n    def read(x: int, /, *rest: str, ok: bool, **opts) -> str: pass\n"
+        method = extract(raw)["definitions"][1]
+        self.assertEqual(method["parent"], 0)
+        self.assertTrue(method["method"])
+        self.assertEqual(method["decorators"], ["staticmethod"])
+        self.assertEqual(method["returns"], "str")
+        self.assertEqual([p["kind"] for p in method["parameters"]], ["positional-only","variadic","keyword-only","keywords"])
+        self.assertEqual(method["parameters"][0]["annotation"], "int")
+
     def test_byte_and_token_budgets(self):
         for raw in [b"#" * 65537, b"x=1\n" * 600]:
             with self.subTest(size=len(raw)):
