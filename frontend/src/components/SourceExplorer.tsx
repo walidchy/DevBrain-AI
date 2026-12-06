@@ -3,6 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
   Clipboard,
+  Braces,
+  FileText,
+  Hash,
+  Info,
   FileCode2,
   Folder,
   FolderOpen,
@@ -24,6 +28,29 @@ function build(files: SourceFile[]) {
     node.files.push(f);
   }
   return root;
+}
+// Breadth-first expansion exposes one directory level per action.
+function nextLevel(tree: Tree, opened: Set<string>) {
+  let frontier = Array.from(tree.dirs, ([path, node]) => ({ path, node }));
+  while (frontier.length) {
+    const closed = frontier.filter((x) => !opened.has(x.path));
+    if (closed.length) return closed.map((x) => x.path);
+    frontier = frontier.flatMap((x) =>
+      Array.from(x.node.dirs, ([n, node]) => ({
+        path: x.path + "/" + n,
+        node,
+      })),
+    );
+  }
+  return [];
+}
+function FileGlyph({ language }: { language: string }) {
+  if (["JSON", "TypeScript", "JavaScript"].includes(language))
+    return <Braces aria-hidden="true" />;
+  if (["Markdown", "Text"].includes(language))
+    return <FileText aria-hidden="true" />;
+  if (language === "CSS") return <Hash aria-hidden="true" />;
+  return <FileCode2 aria-hidden="true" />;
 }
 function Branch({
   node,
@@ -49,7 +76,11 @@ function Branch({
           open = filter || opened.has(path);
         return (
           <li key={path}>
-            <button aria-expanded={open} onClick={() => toggle(path)}>
+            <button
+              disabled={filter}
+              aria-expanded={open}
+              onClick={() => toggle(path)}
+            >
               <ChevronRight
                 size={12}
                 style={{ transform: open ? "rotate(90deg)" : undefined }}
@@ -77,7 +108,7 @@ function Branch({
             title={f.path}
             onClick={() => choose(f)}
           >
-            <FileCode2 size={14} />
+            <FileGlyph language={f.language} />
             {f.path.split("/").at(-1)}
           </button>
         </li>
@@ -120,7 +151,15 @@ export default function SourceExplorer({
 }) {
   const [query, search] = useState(""),
     [lang, filter] = useState(""),
-    [opened, setOpened] = useState(new Set<string>()),
+    [opened, setOpened] = useState(
+      () =>
+        new Set(
+          selected?.path
+            .split("/")
+            .slice(0, -1)
+            .map((_, i, a) => a.slice(0, i + 1).join("/")) ?? [],
+        ),
+    ),
     [width, resize] = useState(32);
   const [content, show] = useState<string | null>(null),
     [error, fail] = useState(""),
@@ -138,6 +177,8 @@ export default function SourceExplorer({
       ),
     [files, query, lang],
   );
+  const [details, setDetails] = useState(false);
+  const next = useMemo(() => nextLevel(tree, opened), [tree, opened]);
   useEffect(() => {
     let current = true;
     show(null);
@@ -198,7 +239,14 @@ export default function SourceExplorer({
         style={{ gridTemplateColumns: width + "% minmax(0,1fr)" }}
       >
         <div className="tree">
-          <div className="eyebrow">FILES</div>
+          <div className="tree-heading">
+            <strong>Files</strong>
+            {!query && !lang && next.length > 0 && (
+              <button onClick={() => setOpened(new Set([...opened, ...next]))}>
+                Expand level
+              </button>
+            )}
+          </div>
           {!tree.dirs.size && !tree.files.length ? (
             <p>No matching files.</p>
           ) : (
@@ -231,7 +279,32 @@ export default function SourceExplorer({
           ) : (
             <>
               <header>
-                <strong>{selected.path}</strong>
+                <nav aria-label="File breadcrumb" className="file-breadcrumb">
+                  {selected.path.split("/").map((part, i, parts) =>
+                    i === parts.length - 1 ? (
+                      <strong key={i}>{part}</strong>
+                    ) : (
+                      <button
+                        key={i}
+                        onClick={() => {
+                          filter("");
+                          search(parts.slice(0, i + 1).join("/") + "/");
+                        }}
+                      >
+                        {part} /
+                      </button>
+                    ),
+                  )}
+                </nav>
+                <button
+                  className="icon-button"
+                  title="File information"
+                  aria-label="File information"
+                  aria-expanded={details}
+                  onClick={() => setDetails(!details)}
+                >
+                  <Info />
+                </button>
                 <button
                   className="button compact"
                   disabled={content === null}
@@ -252,6 +325,16 @@ export default function SourceExplorer({
                 {selected.language} · {size(selected.size)} · {selected.lines}{" "}
                 lines · SHA-256 {selected.hash.slice(0, 12)}
               </div>
+              {details && (
+                <dl className="file-details">
+                  <dt>SHA-256</dt>
+                  <dd>{selected.hash}</dd>
+                  <dt>Modified</dt>
+                  <dd>{new Date(selected.modified_at).toLocaleString()}</dd>
+                  <dt>Access</dt>
+                  <dd>Read-only, hash-verified on preview</dd>
+                </dl>
+              )}
               {error ? (
                 <div className="notice" role="alert">
                   {error}{" "}
@@ -260,10 +343,19 @@ export default function SourceExplorer({
                   </button>
                 </div>
               ) : content === null ? (
-                <div className="skeleton" aria-label="Loading file" />
+                <div
+                  className="skeleton"
+                  role="status"
+                  aria-label="Loading file"
+                />
               ) : (
                 <>
-                  <div className="code-scroll">
+                  <div
+                    className="code-scroll"
+                    role="region"
+                    aria-label="Read-only file contents"
+                    tabIndex={0}
+                  >
                     <pre>
                       {lines
                         .slice(page * 100, page * 100 + 100)

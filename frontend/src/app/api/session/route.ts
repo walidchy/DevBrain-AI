@@ -6,6 +6,21 @@ import {
   sessionCookie,
 } from "@/lib/local-api";
 
+export async function DELETE(req: NextRequest) {
+  if (!localRequest(req)) return failure("Local origin required.", 403);
+  const response = new NextResponse(null, {
+    status: 204,
+    headers: { "Cache-Control": "no-store" },
+  });
+  response.cookies.set(sessionCookie, "", {
+    httpOnly: true,
+    sameSite: "strict",
+    path: "/api",
+    maxAge: 0,
+  });
+  return response;
+}
+
 export async function POST(req: NextRequest) {
   if (!localRequest(req)) return failure("Local origin required.", 403);
   let token;

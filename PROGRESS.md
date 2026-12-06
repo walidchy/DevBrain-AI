@@ -40,3 +40,20 @@ LifeOS and AutoSphere declared Laravel and React. Both exposed GitHub Actions wo
 **Verification.** Ten JUnit cases and eight desktop/mobile Playwright cases passed. Cases include traversal, nested ignores, Windows junctions, size budgets, equal-size and equal-mtime edits, duplicate roots, scoped read-only previews, archive/restore, failed-scan recovery and removal with the fixture source still present. The Next.js production build, TypeScript check, launcher restart and versioned SQL migrations passed. Screenshots in `docs/screenshots` show a disposable Orbit Ledger fixture.
 
 **Limitations.** Single owner and one local worker. Standalone SHA-1 worktrees on a fixed local disk are supported. Linked worktrees, external Git object stores, large or delta-compressed Git commit records, non-UTF-8 source and unrecognized file types have limited or no coverage. Up to eight first-parent commits and thirty recent scan records are shown. No full source snapshots are stored. Secret matching is conservative and cannot recognize every possible credential. A refresh still reads eligible bytes to verify hashes. See [the learning exercises](LEARNING.md) and [the API contract](ARCHITECTURE.md).
+
+**Git checkpoint.** `6eba509` records the verified repository-intelligence milestone.
+
+## Product design checkpoint · December 6, 2026
+
+The public homepage now demonstrates a real fixture scan. The private workspace shares a collapsible rail, command palette, compact repository table, indexing activity and runtime health. Repository tabs preserve that context through overview, explorer, scan history and settings. The design checkpoint followed the existing repository implementation and used those working surfaces for its browser review.
+
+| Check | Observed result |
+| --- | --- |
+| Production build and types | Next.js optimized build and standalone TypeScript check passed |
+| API and browser tests | 10 JUnit cases, 14 desktop/mobile Playwright cases passed against the local stack |
+| Responsive layout | 11 surfaces × 8 widths × 2 themes, zero page-level overflows |
+| Accessibility | 44 axe runs with zero flagged violations after fixing keyboard-scrolling and semantic-label issues. Keyboard walkthrough included modal focus restoration and account lock |
+| Dependencies and security | npm audit returned zero known vulnerabilities. Browser tests verified cross-origin rejection, cookie flags, authorization and text-only source rendering |
+| Performance | Homepage JavaScript fell by 1,967 B. Locked workspace JavaScript grew by 3,955 B. Both made fewer requests. Sampled median load times increased by 24 ms and 45 ms, respectively |
+
+Follow the [paired screenshots, measurements and file inventory](docs/design-review/README.md) and the [keyboard-command exercise](LEARNING.md#product-design-checkpoint--trace-one-keyboard-command). Testing used Edge with emulated phone dimensions. Physical-device, assistive-technology and cross-browser reviews remain open. Dependency graphs, semantic retrieval and the code assistant remain planned.

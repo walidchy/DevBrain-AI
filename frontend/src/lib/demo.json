@@ -1,0 +1,57 @@
+{
+  "name": "Orbit Ledger",
+  "revision": "95b5883f4",
+  "branch": "main",
+  "stats": {
+    "files": 7,
+    "lines": 16,
+    "bytes": 500,
+    "languages": {
+      "JSON": 2,
+      "YAML": 1,
+      "Markdown": 1,
+      "TypeScript": 3
+    },
+    "structure": {
+      "ci": true,
+      "tests": true,
+      "readme": true,
+      "configuration": true
+    },
+    "source_lines": 11
+  },
+  "stack": [
+    {
+      "name": "GitHub Actions",
+      "evidence": ".github/workflows/check.yml",
+      "confidence": "Confirmed"
+    },
+    {
+      "name": "React",
+      "evidence": "package.json \u00b7 dependencies/react",
+      "confidence": "Confirmed"
+    },
+    {
+      "name": "TypeScript",
+      "evidence": "Source extension: .ts",
+      "confidence": "Confirmed"
+    }
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "language": "Markdown",
+      "content": "# Orbit Ledger\r\nRead-only telemetry explorer fixture.\r\n"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON",
+      "content": "{\"name\":\"orbit-ledger\",\"dependencies\":{\"react\":\"19.0.0\"}}"
+    },
+    {
+      "path": "src/telemetry.ts",
+      "language": "TypeScript",
+      "content": "export interface Sample {\r\n  sensor: string;\r\n  value: number;\r\n}\r\n\r\nexport function average(samples: Sample[]): number {\r\n  const sum = samples.reduce((n, sample) => n + sample.value, 0);\r\n  return samples.length ? sum / samples.length : 0;\r\n}\r\n"
+    }
+  ]
+}

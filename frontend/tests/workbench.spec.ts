@@ -8,7 +8,7 @@ test("inspect the architecture, persist the theme and navigate to the roadmap", 
     page.getByRole("heading", { name: "Understand your codebase." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Storage" }).click();
-  await expect(page.locator("figcaption")).toContainText(
+  await expect(page.locator(".runtime-map figcaption")).toContainText(
     "authenticated connections",
   );
   await page.getByRole("button", { name: "Switch color theme" }).click();

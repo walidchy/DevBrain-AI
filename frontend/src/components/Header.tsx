@@ -1,50 +1,51 @@
 import Link from "next/link";
-import { ArrowUpRight, Layers3 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
-
 export function Brand() {
   return (
-    <Link href="/" className="brand" aria-label="DevBrain AI home">
-      <span className="brand-icon">
-        <Layers3 size={22} strokeWidth={2.5} />
-      </span>
-      DevBrain <span className="brand-ai">AI</span>
+    <Link
+      prefetch={false}
+      href="/"
+      className="brand"
+      aria-label="DevBrain AI home"
+    >
+      <span aria-hidden="true" className="brand-mark" />
+      DevBrain <span className="brand-suffix">AI</span>
     </Link>
   );
 }
-
 export default function Header({
   page = "overview",
 }: {
-  page?: "overview" | "workspace" | "roadmap";
+  page?: "overview" | "roadmap" | "guide" | "workspace";
 }) {
-  const workspace = page === "workspace";
   return (
-    <header className="top">
-      <div className="wrap navbar">
+    <header className="public-header">
+      <div className="wrap">
         <Brand />
-        <nav aria-label="Main navigation">
-          <Link
-            href="/"
-            aria-current={page === "overview" ? "page" : undefined}
-          >
-            Overview
+        <nav aria-label="Product navigation">
+          <Link prefetch={false} href="/#product">
+            Product
           </Link>
-          <Link href="/#architecture">Architecture</Link>
           <Link
+            prefetch={false}
             href="/roadmap"
             aria-current={page === "roadmap" ? "page" : undefined}
           >
             Roadmap
           </Link>
-        </nav>
-        <div className="nav-actions">
-          <ThemeToggle />
           <Link
-            className="button nav-cta"
-            href={workspace ? "/" : "/dashboard"}
+            prefetch={false}
+            href="/guide"
+            aria-current={page === "guide" ? "page" : undefined}
           >
-            {workspace ? "Overview" : "Workspace"} <ArrowUpRight size={15} />
+            Guide
+          </Link>
+        </nav>
+        <div className="head-actions">
+          <ThemeToggle />
+          <Link prefetch={false} href="/dashboard" className="button">
+            Workspace <ArrowUpRight size={14} />
           </Link>
         </div>
       </div>

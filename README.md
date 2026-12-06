@@ -57,7 +57,7 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 ### Import and explore
 
 1. Open the private sign-in URL in `workspace-link.txt` under the state directory printed by the launcher. Opening that URL exchanges the fragment for a browser session and removes the fragment from the address bar. The link rotates on each launch. Keep it private.
-2. In **Workspace → Import repository**, enter the absolute path of a local Git working tree, an optional name and a description. **Authorize and scan** grants read access to that directory and queues its first index.
+2. On **Workspace overview**, choose **Import repository** above the repository table. Enter the absolute path of a local Git working tree, an optional name and a description. **Authorize and scan** grants read access to that directory and queues its first index.
 3. **Overview** shows file counts, source lines, language distribution by file count, manifests, technology evidence and first-parent commits. **Explorer** supports directory expansion, filename search, language filters, adjustable tree width and line-numbered previews. Copy code copies the complete verified file.
 4. **Refresh index** compares the current working tree with the last successful scan. **Scan history** shows actual visited and indexed counts and file changes. Cancel a pending or running scan to keep the previous index.
 5. **Settings** shows the location, import date and latest successful scan. Archive disables new scans and previews. Removal deletes the catalog entry and its derived data. The working tree stays on disk.
@@ -65,6 +65,8 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 ![Repository overview with the disposable Orbit Ledger fixture](docs/screenshots/repository-overview.png)
 
 [View the source explorer screenshot](docs/screenshots/source-explorer.png)
+
+Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3100/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
 
 ### Configuration and development
 
@@ -100,10 +102,12 @@ To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` ins
 | Path | Responsibility |
 | --- | --- |
 | `frontend/src/app` | Landing page, dashboard, roadmap, global design tokens and same-origin health route |
-| `frontend/src/components` | Interactive topology, theme control, navigation and runtime health panel |
+| `frontend/src/components` | Workspace shell, repository catalog, source explorer, dialogs, topology and runtime health panel |
 | `backend/src/main` | Spring Boot entry point and runtime policy |
 | `backend/src/test`, `frontend/tests` | Scanner policy, Git and health contract tests, plus desktop/mobile import and exploration journeys |
 | `scripts` | Windows lifecycle and database provisioning |
 | `.github/workflows` | Automated verification definition |
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for boundaries and decisions, [ROADMAP.md](ROADMAP.md) for the 60-day plan, [LEARNING.md](LEARNING.md) for a guided code tour, and [PROGRESS.md](PROGRESS.md) for verification evidence.
+
+The [design system](DESIGN_SYSTEM.md) describes the shared tokens and interaction patterns. The [design review](docs/design-review/README.md) includes paired browser captures, accessibility results and cold-load measurements.

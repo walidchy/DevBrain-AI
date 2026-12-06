@@ -80,6 +80,26 @@ All paths below start at `/api/v1/repositories`. The browser uses the same path 
 | GET /{id}/tree | Get the bounded list of indexed paths and file metadata |
 | GET /{id}/files/{file} · /{id}/files/{file}/content | Read scoped metadata or hash-verified UTF-8 content |
 
+## Web interface and session boundaries
+
+The public homepage serves a recorded scan of a disposable Git fixture. Selecting a file or technology in that demo reads bundled fixture data. A public visit requires neither a repository token nor access to the private catalog.
+
+```mermaid
+flowchart LR
+  Home[Public homepage] --> Demo[Bundled fixture and screenshot]
+  Layout[Dashboard layout] --> State[WorkspaceData]
+  State --> Catalog[Same-origin catalog API]
+  Layout --> Shell[WorkspaceShell]
+  State --> Shell
+  Shell --> Views[Library and repository routes]
+  Views --> Explorer[On-demand SourceExplorer]
+  Explorer --> Catalog
+```
+
+The shared layout keeps navigation available while changing repository routes. One workspace provider supplies the collection to search, the selector, the table and the activity feed. The repository view requests its own authorized detail and fetches source bytes when a file is selected. Loading the explorer on demand keeps its code off the public landing path. The native modal dialog supplies browser focus containment across registration, navigation and confirmations.
+
+Theme and rail preferences can live in browser storage. The launcher key is exchanged for an HttpOnly, SameSite=Strict API cookie. The account lock endpoint expires it after a same-origin check. React renders file tokens as text. Next.js restricts frame ancestors, connections, base URLs, forms, fonts, images, objects and workers. Adding a script nonce policy requires separate hydration and caching verification. Self-hosted fonts and a local WebP product capture avoid third-party asset requests.
+
 ## Intended architecture through day 60
 
 ```mermaid

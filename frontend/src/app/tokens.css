@@ -1,0 +1,65 @@
+@font-face {
+  font-family: Geist;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f8f9fb, #0d0f13);
+  --panel: light-dark(#fff, #15181e);
+  --surface: light-dark(#eef1f5, #20252d);
+  --ink: light-dark(#181c23, #f1f3f6);
+  --muted: light-dark(#485466, #b4becd);
+  --quiet: light-dark(#576375, #9aa6b7);
+  --line: light-dark(#d6dce4, #343a45);
+  --accent: light-dark(#305ab4, #93b5ff);
+  --action: light-dark(#254fa8, #b6ccff);
+  --action-ink: light-dark(#fff, #111b31);
+  --tint: light-dark(#e6edfc, #202d44);
+  --good: light-dark(#206b49, #91caaa);
+  --warning: light-dark(#805210, #eac47b);
+  --bad: light-dark(#a23134, #ffa9a6);
+  --shadow: 0 12px 40px #0002;
+  --display: Geist, Arial, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --title: clamp(25px, 2.3vw, 34px);
+  --section: 19px;
+  --body: 14px;
+  --label: 13px;
+  --meta: 12px;
+  --code: 12px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --radius: 5px;
+  --control: 36px;
+  --border: 1px solid var(--line);
+  --fast: 150ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --focus: 2px solid var(--accent);
+  --z-header: 5;
+  --z-overlay: 20;
+  --rail: 217px;
+  --content: 1260px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@custom-media --phone (max-width: 640px);
+@custom-media --tablet (max-width: 900px);

@@ -1,189 +1,164 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  FolderGit2,
-  GitBranch,
-  LockKeyhole,
-  Plus,
-} from "lucide-react";
-import { ApiError, api, type Repository } from "@/lib/catalog";
-
+import { ArrowRight, LockKeyhole, Plus } from "lucide-react";
+import { api, type Repository } from "@/lib/catalog";
+import { useWorkspace } from "./WorkspaceData";
+import { Dialog } from "./Dialog";
+import CatalogTable from "./CatalogTable";
 export default function RepositoryLibrary() {
-  const [items, setItems] = useState<Repository[] | null>(null),
-    [locked, setLocked] = useState(false),
-    [error, setError] = useState("");
-  const [form, setForm] = useState(false),
-    [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems(await api<Repository[]>());
-      setLocked(false);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        setLocked(true);
-        setItems(null);
-      } else setError((e as Error).message);
+  const { items, locked, error, unlock, refresh } = useWorkspace(),
+    [form, open] = useState(false),
+    [busy, wait] = useState(false),
+    [problem, fail] = useState(""),
+    [dirty, mark] = useState(false);
+  function close() {
+    if (
+      !busy &&
+      (!dirty || window.confirm("Discard this repository registration?"))
+    ) {
+      open(false);
+      mark(false);
+      fail("");
     }
-  }, []);
-  const unlock = useCallback(
-    async (token: string) => {
-      setBusy(true);
-      try {
-        const response = await fetch("/api/session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-        });
-        if (!response.ok) throw Error((await response.json()).error);
-        await load();
-      } catch (e) {
-        setLocked(true);
-        setError((e as Error).message);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [load],
-  );
-  useEffect(() => {
-    const token = new URLSearchParams(location.hash.slice(1)).get("access");
-    if (token) {
-      history.replaceState(null, "", location.pathname);
-      void unlock(token);
-    } else void load();
-  }, [load, unlock]);
-  async function register(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
-    setError("");
+  }
+  async function register(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(e.currentTarget));
+    wait(true);
+    fail("");
     try {
-      const repo = await api<Repository>("", "POST", values);
-      location.assign("/dashboard/repositories/" + repo.id);
+      const r = await api<Repository>("", "POST", values);
+      location.assign("/dashboard/repositories/" + r.id);
     } catch (e) {
-      setError((e as Error).message);
+      fail((e as Error).message);
     } finally {
-      setBusy(false);
+      wait(false);
     }
   }
   return (
-    <section className="panel catalog" id="repositories">
+    <section id="repositories" className="catalog">
       <div className="panel-title">
-        <h2>
-          <FolderGit2 size={20} /> Repositories
-        </h2>
+        <h2>Repositories {items && <small>{items.length}</small>}</h2>
         {items && (
-          <button className="button compact" onClick={() => setForm(!form)}>
-            {form ? (
-              "Close"
-            ) : (
-              <>
-                <Plus size={14} /> Import repository
-              </>
-            )}
+          <button
+            className="button primary"
+            onClick={() => {
+              fail("");
+              open(true);
+            }}
+          >
+            <Plus />
+            Import repository
           </button>
         )}
       </div>
       {error && (
         <div role="alert" className="notice">
-          {error} <button onClick={load}>Retry</button>
+          {error} <button onClick={refresh}>Retry</button>
         </div>
       )}
       {locked ? (
-        <div className="empty">
-          <LockKeyhole />
-          <h3>Unlock local workspace</h3>
-          <p>
-            Open the private sign-in link saved by the launcher, or paste its
-            access key here.
-          </p>
-          <form
-            className="unlock-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              const token = String(new FormData(form).get("token"));
-              form.reset();
-              void unlock(token);
-            }}
-          >
-            <input
-              type="password"
-              name="token"
-              aria-label="Workspace access key"
-              autoComplete="off"
-              required
-            />
-            <button className="button" disabled={busy}>
-              Unlock
-            </button>
-          </form>
-        </div>
-      ) : !items ? (
-        <div className="skeleton" aria-label="Loading repositories" />
-      ) : (
-        <>
-          {form && (
-            <form className="import-form" onSubmit={register}>
+        <div className="unlock-layout">
+          <div className="lock-symbol">
+            <LockKeyhole />
+          </div>
+          <div>
+            <h3>Unlock local workspace</h3>
+            <p>
+              Use the private sign-in link from your launcher, or enter its
+              access key.
+            </p>
+            <form
+              className="unlock-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const el = e.currentTarget;
+                const key = String(new FormData(el).get("token"));
+                el.reset();
+                wait(true);
+                try {
+                  await unlock(key);
+                  fail("");
+                } catch (x) {
+                  fail((x as Error).message);
+                } finally {
+                  wait(false);
+                }
+              }}
+            >
               <label>
-                Local Git directory
+                Workspace access key
                 <input
-                  name="path"
-                  placeholder="Absolute path to your repository"
+                  type="password"
+                  name="token"
+                  autoComplete="off"
                   required
-                  maxLength={1000}
                 />
               </label>
-              <label>
-                Name <small>(optional)</small>
-                <input name="name" maxLength={120} />
-              </label>
-              <label>
-                Description <small>(optional)</small>
-                <input name="description" maxLength={500} />
-              </label>
-              <p>
-                Import authorizes read-only scanning of this directory. DevBrain
-                stores metadata and opens eligible files on demand.
-              </p>
-              <button disabled={busy} className="button primary">
-                {busy ? "Registering…" : "Authorize and scan"}
+              <button className="button" disabled={busy}>
+                Unlock
               </button>
             </form>
-          )}
-          {items.length === 0 ? (
-            <div className="empty">
-              <FolderGit2 size={32} />
-              <h3>No repositories connected</h3>
-              <p>Import a local Git directory to build its first index.</p>
-              <Link href="/roadmap#milestone-2" className="text-link">
-                See the import milestone <ArrowRight size={14} />
-              </Link>
-            </div>
-          ) : (
-            <ul className="repo-list">
-              {items.map((r) => (
-                <li key={r.id}>
-                  <Link href={"/dashboard/repositories/" + r.id}>
-                    <FolderGit2 />
-                    <div>
-                      <strong>{r.name}</strong>
-                      <small>{r.description || r.root}</small>
-                    </div>
-                    <span>
-                      <GitBranch size={13} /> {r.branch || "—"}
-                    </span>
-                    <em>{r.archived ? "Archived" : r.scan_state}</em>
-                    <ArrowRight size={15} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+            {problem && <p role="alert">{problem}</p>}
+          </div>
+        </div>
+      ) : items ? (
+        items.length ? (
+          <CatalogTable items={items} />
+        ) : (
+          <div className="empty">
+            <h3>No repositories connected</h3>
+            <p>Import a local Git directory to create its first index.</p>
+            <Link className="text-link" href="/roadmap#milestone-2">
+              See the import milestone <ArrowRight />
+            </Link>
+          </div>
+        )
+      ) : (
+        !error && <div className="skeleton" role="status" aria-label="Loading repositories" />
+      )}
+      {form && (
+        <Dialog title="Import repository" onClose={close}>
+          <form
+            className="import-form"
+            onChange={() => mark(true)}
+            onSubmit={register}
+          >
+            <p>Authorize one Git working tree for local, read-only indexing.</p>
+            <label>
+              Local Git directory
+              <input
+                autoFocus
+                name="path"
+                required
+                maxLength={1000}
+                placeholder="Absolute directory path"
+              />
+            </label>
+            <label>
+              Name <small>(optional)</small>
+              <input name="name" maxLength={120} />
+            </label>
+            <label>
+              Description <small>(optional)</small>
+              <input name="description" maxLength={500} />
+            </label>
+            {problem && (
+              <p className="notice" role="alert">
+                {problem}
+              </p>
+            )}
+            <footer>
+              <button className="button" type="button" onClick={close}>
+                Cancel
+              </button>
+              <button className="button primary" disabled={busy}>
+                {busy ? "Registering…" : "Authorize and scan"}
+              </button>
+            </footer>
+          </form>
+        </Dialog>
       )}
     </section>
   );

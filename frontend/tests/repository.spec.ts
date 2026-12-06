@@ -37,6 +37,7 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await writeFile(p, body);
   };
   const code = [
+    "// <b data-fixture-markup>Source text</b>",
     "export interface Reading {",
     "  sensor: string;",
     "  timestamp: number;",
@@ -171,6 +172,15 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       .getByRole("button", { name: "telemetry.ts", exact: true })
       .click();
     await expect(page.locator(".code-scroll")).toContainText("latestBySensor");
+    await expect(page.locator(".code-scroll")).toContainText(
+      "<b data-fixture-markup>",
+    );
+    await expect(
+      page.locator(".code-scroll [data-fixture-markup]"),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "File information" }).click();
+    await expect(page.locator(".file-details")).toContainText("SHA-256");
+    await page.getByRole("button", { name: "File information" }).click();
     await expect(page.getByRole("button", { name: "Copy code" })).toBeEnabled();
     await page.getByLabel("Search filenames").fill("");
     await page.getByLabel("Filter by language").selectOption("");
@@ -237,6 +247,22 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await page.getByRole("button", { name: "Confirm removal" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     expect((await session.get(url)).status()).toBe(404);
+    const cookie = (await page.context().cookies()).find(
+      (c) => c.name === "devbrain_local",
+    );
+    expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.sameSite).toBe("Strict");
+    expect(
+      (
+        await session.delete("/api/session", {
+          headers: { Origin: "https://example.invalid" },
+        })
+      ).status(),
+    ).toBe(403);
+    expect((await session.delete("/api/session", { headers })).status()).toBe(
+      204,
+    );
+    expect((await session.get("/api/v1/repositories")).status()).toBe(401);
     repo = "";
     expect(await readFile(path.join(root, "src/telemetry.ts"), "utf8")).toBe(
       code + "// Revised fixture\n",

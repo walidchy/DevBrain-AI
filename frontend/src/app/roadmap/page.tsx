@@ -11,8 +11,8 @@ const milestones = [
   ],
   [
     "07–12",
-    "Workspace and safe local import",
-    "Create a workspace and inventory an approved directory through a read-only importer.",
+    "Repository intelligence",
+    "Inspect approved Git working trees, index eligible files and preview verified source.",
   ],
   [
     "13–18",
@@ -64,11 +64,9 @@ export default function Roadmap() {
           <ArrowLeft size={15} /> Overview
         </Link>
         <div className="eyebrow">
-          <span className="rule" /> DEVELOPMENT ROADMAP
+          <span className="rule" /> 60-DAY PROJECT
         </div>
-        <h1>
-          Sixty days of building<span className="accent">.</span>
-        </h1>
+        <h1>Development roadmap</h1>
         <p className="intro">
           Ten working milestones, from a local workbench to a repository-aware
           assistant.
