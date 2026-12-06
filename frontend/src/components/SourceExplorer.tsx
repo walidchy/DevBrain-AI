@@ -187,6 +187,8 @@ export default function SourceExplorer({
   const [syntax, setSyntax] = useState<FileSyntax | null>(null),
     [syntaxError, setSyntaxError] = useState("");
   const startLine = useRef<HTMLDivElement>(null);
+  const [manualLine, setManualLine] = useState(0);
+  const [toolFeedback, setToolFeedback] = useState("");
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "s") {
@@ -242,6 +244,8 @@ export default function SourceExplorer({
     let current = true;
     show(null);
     fail("");
+    setManualLine(0);
+    setToolFeedback("");
     turn(0);
     copy("");
     if (selected)
@@ -269,8 +273,8 @@ export default function SourceExplorer({
     };
   }, [repo, selected, retry, hit, range]);
   useEffect(() => {
-    if (range && content !== null) startLine.current?.focus();
-  }, [range, content]);
+    if ((range || manualLine) && content !== null) startLine.current?.focus();
+  }, [range, content, manualLine, page]);
   const lines = useMemo(() => content?.split(/\r\n|\n|\r/) ?? [], [content]);
   const pages = Math.max(1, Math.ceil(lines.length / 100));
   return (
@@ -482,14 +486,92 @@ export default function SourceExplorer({
                 </details>
               )}
               {details && (
-                <dl className="file-details">
-                  <dt>SHA-256</dt>
-                  <dd>{selected.hash}</dd>
-                  <dt>Modified</dt>
-                  <dd>{new Date(selected.modified_at).toLocaleString()}</dd>
-                  <dt>Access</dt>
-                  <dd>Read-only, hash-verified on preview</dd>
-                </dl>
+                <>
+                  <dl className="file-details">
+                    <dt>SHA-256</dt>
+                    <dd>{selected.hash}</dd>
+                    <dt>Modified</dt>
+                    <dd>{new Date(selected.modified_at).toLocaleString()}</dd>
+                    <dt>Access</dt>
+                    <dd>Read-only, hash-verified on preview</dd>
+                  </dl>
+                  {content !== null && (
+                    <div className="file-tools">
+                      <button
+                        className="button compact"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(selected.path);
+                            setToolFeedback("Path copied.");
+                          } catch {
+                            setToolFeedback("Clipboard unavailable.");
+                          }
+                        }}
+                      >
+                        Copy path
+                      </button>
+                      <button
+                        className="button compact"
+                        onClick={async () => {
+                          const first =
+                            manualLine || range?.start_line || page * 100 + 1;
+                          const last = manualLine || range?.end_line || first;
+                          try {
+                            await navigator.clipboard.writeText(
+                              selected.path +
+                                "#L" +
+                                first +
+                                (last === first ? "" : "–L" + last) +
+                                " · SHA-256 " +
+                                selected.hash,
+                            );
+                            setToolFeedback("Citation copied.");
+                          } catch {
+                            setToolFeedback("Clipboard unavailable.");
+                          }
+                        }}
+                      >
+                        Copy citation
+                      </button>
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const target = Number(
+                            new FormData(event.currentTarget).get("line"),
+                          );
+                          if (
+                            target < 1 ||
+                            target > selected.lines ||
+                            !Number.isInteger(target)
+                          )
+                            return;
+                          setManualLine(target);
+                          turn(Math.floor((target - 1) / 100));
+                          setToolFeedback("At line " + target + ".");
+                          if (target === manualLine) startLine.current?.focus();
+                        }}
+                      >
+                        <label>
+                          Line{" "}
+                          <input
+                            name="line"
+                            type="number"
+                            min={1}
+                            max={Math.max(1, selected.lines)}
+                            required
+                          />
+                        </label>
+                        <button
+                          className="button compact"
+                          disabled={!selected.lines}
+                        >
+                          Go to line
+                        </button>
+                      </form>
+                      <span role="status">{toolFeedback}</span>
+                    </div>
+                  )}
+                </>
               )}
               {error ? (
                 <div className="notice" role="alert">
@@ -521,14 +603,19 @@ export default function SourceExplorer({
                             data-line={page * 100 + i + 1}
                             tabIndex={-1}
                             ref={
-                              range?.start_line === page * 100 + i + 1
+                              (manualLine || range?.start_line) ===
+                              page * 100 + i + 1
                                 ? startLine
                                 : undefined
                             }
                             className={
-                              range &&
-                              page * 100 + i + 1 >= range.start_line &&
-                              page * 100 + i + 1 <= range.end_line
+                              (
+                                manualLine
+                                  ? page * 100 + i + 1 === manualLine
+                                  : range &&
+                                    page * 100 + i + 1 >= range.start_line &&
+                                    page * 100 + i + 1 <= range.end_line
+                              )
                                 ? "selected-line"
                                 : undefined
                             }

@@ -201,6 +201,16 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     ).toHaveCount(0);
     await page.getByRole("button", { name: "File information" }).click();
     await expect(page.locator(".file-details")).toContainText("SHA-256");
+    await page.getByLabel("Line", { exact: true }).fill("12");
+    await page.getByRole("button", { name: "Go to line" }).click();
+    await expect(page.locator(".selected-line")).toHaveAttribute(
+      "data-line",
+      "12",
+    );
+    await expect(page.locator(".selected-line")).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Copy citation" }),
+    ).toBeEnabled();
     await page.getByRole("button", { name: "File information" }).click();
     await expect(page.getByRole("button", { name: "Copy code" })).toBeEnabled();
     await page.getByLabel("Search filenames").fill("");

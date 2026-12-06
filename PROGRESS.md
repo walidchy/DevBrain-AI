@@ -10,7 +10,7 @@ The workbench now accepts a local path from the repository selector's import act
 | AutoSphere | 44 / 44 | 225 | 687 | 134 | 0 | 0 | 24.890 s / 0.084 s | 308.8 MiB |
 | Sentinel AI | 34 / 40 | 200 | 482 | 17 | 6 | 0 | 15.012 s / 1.352 s | 282.4 MiB |
 
-The analysis interval begins after file scanning and includes per-file parser startup, database progress writes and publication. RSS was sampled approximately every 90 ms during the first run. The largest observed parser RSS was 86.0 MiB. The unchanged runs reused 44, 44 and 34 successful documents respectively. Sentinel AI contributed 83 symbols from 17 Python files. Direct checks compared parser hashes, preview hashes and source line limits for Python and TypeScript and for a JavaScript declaration in LifeOS. Indexed projects were read through DevBrain. Source paths and code from those projects are excluded from shared screenshots.
+The analysis interval begins after file scanning and includes per-file parser startup, database progress writes and publication. RSS was sampled approximately every 90 ms during the first run. The largest observed parser RSS was 86.0 MiB. After a fresh restart, the listener processes used 189.5 MiB RSS for Spring, 116.8 MiB for Next.js and 26.9 MiB for the PostgreSQL parent. These are per-process readings. The local PostgreSQL cluster contained 75,191,291 logical file bytes, including the database and write-ahead logs. The unchanged runs reused 44, 44 and 34 successful documents respectively. Sentinel AI contributed 83 symbols from 17 Python files. Direct checks compared parser hashes, preview hashes and source line limits for Python and TypeScript and for a JavaScript declaration in LifeOS. Indexed projects were read through DevBrain. Source paths and code from those projects are excluded from shared screenshots.
 
 **Limits.** The first parser contract caps files at 64 KiB. Python also has a 2,048-token limit. JSX component classification is heuristic. PHP and Java are indexed as files and await parser support. Import resolution covers relative Python and JS/TS imports, with ambiguous and unresolved results visible. The dependency UI displays a bounded file neighborhood.
 
@@ -20,7 +20,7 @@ Ten of eleven keyword queries returned matches across LifeOS, AutoSphere and Sen
 
 The two syntax-based quality rules found 11 review candidates in LifeOS, 14 in AutoSphere and 9 in Sentinel AI. All matched the 60-line function limit. No function exceeded the parameter-count threshold in those published analysis documents. These findings identify items for review. The product has no defensive source finding engine yet.
 
-The workspace also supports editable Markdown overview export and repository-scoped improvement tasks. See [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md) and the [implementation matrix](IMPLEMENTATION_MATRIX.md) for the verification boundaries.
+The workspace also supports editable Markdown overview export and repository-scoped improvement tasks. A disposable task, symbol and text query survived a batch-launcher restart. The temporary registration was removed afterwards and the fixture file remained on disk. See [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md) and the [implementation matrix](IMPLEMENTATION_MATRIX.md) for the verification boundaries.
 
 ### Verification
 
