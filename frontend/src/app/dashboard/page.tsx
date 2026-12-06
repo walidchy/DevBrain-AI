@@ -1,14 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  Activity,
-  ArrowUpRight,
-  FolderGit2,
-  LayoutGrid,
-  Map,
-  Network,
-} from "lucide-react";
+import { Activity, LayoutGrid, Map, Network } from "lucide-react";
 import Header from "@/components/Header";
+import RepositoryLibrary from "@/components/RepositoryLibrary";
 import HealthPanel from "@/components/HealthPanel";
 export const metadata: Metadata = { title: "Workspace" };
 
@@ -44,23 +38,8 @@ export default function Dashboard() {
           <p className="intro">
             Your repository collection and local runtime at a glance.
           </p>
+          <RepositoryLibrary />
           <HealthPanel />
-          <section className="panel">
-            <div className="panel-title">
-              <h2>
-                <FolderGit2 size={20} /> Repositories
-              </h2>
-              <span className="mono quiet">0 CONNECTED</span>
-            </div>
-            <div className="empty">
-              <FolderGit2 size={32} />
-              <h3>No repositories connected</h3>
-              <p>Local repository import arrives in milestone two.</p>
-              <Link className="text-link" href="/roadmap#milestone-2">
-                See the import milestone <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </section>
         </div>
       </main>
     </>

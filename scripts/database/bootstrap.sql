@@ -9,3 +9,8 @@ REVOKE ALL ON DATABASE devbrain FROM PUBLIC;
 GRANT CONNECT ON DATABASE devbrain TO devbrain_app;
 \connect devbrain
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+\ir migrations/001_repository_catalog.sql
+\ir migrations/002_structure_evidence.sql
+GRANT USAGE ON SCHEMA catalog TO devbrain_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA catalog TO devbrain_app;
+REVOKE ALL ON catalog.schema_version FROM devbrain_app;

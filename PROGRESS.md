@@ -24,4 +24,19 @@ Verified on Windows 11 on 2026-12-05. The local release contains a Next.js landi
 
 **Study and practice.** Follow the Refresh request in [LEARNING.md](LEARNING.md), complete the outage prediction exercise, then compare the current runtime with the planned workspace data model in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Git checkpoint.** The milestone commit is titled `feat: establish verified DevBrain AI workbench foundation`. Use `git log -1 --oneline` on this checkout to inspect the release.
+**Git checkpoint.** The milestone commit is titled `feat: establish verified DevBrain AI workbench foundation`. The commit is `29ce45d`.
+## Milestone 2 · Local repository intelligence
+
+Verified the authorized working trees on the Windows laptop on December 5. Counts are for eligible, non-sensitive text after exclusions. Queue-to-completion times include polling for a worker. Source lines exclude documentation and structured configuration; the index also records total text lines.
+
+| Repository | Branch and HEAD | Files | Source / text lines | Indexed bytes | First scan / unchanged refresh |
+| --- | --- | ---: | ---: | ---: | ---: |
+| LifeOS | main · 017f8eccf7 | 167 | 12,749 / 13,569 | 818,129 | 2.15 s / 1.39 s |
+| AutoSphere | main · b8f2d550e6 | 178 | 14,408 / 15,037 | 906,788 | 0.66 s / 0.81 s |
+| Sentinel AI | main · 7b5263baee | 57 | 8,402 / 9,109 | 477,846 | 1.13 s / 1.17 s |
+
+LifeOS and AutoSphere declared Laravel and React. Both exposed GitHub Actions workflow paths. LifeOS had Docker configuration. Sentinel AI supplied FastAPI and React evidence. PostgreSQL-related signatures indicate dependency or configuration evidence; they do not prove a running database. All three returned eight recent first-parent commits. Branch and HEAD matched read-only Git queries. One file from each repository matched its catalog SHA-256 and its authorized preview. Full inventories contained zero paths in the excluded runtime, dataset, dependency or Git directories and zero Joblib artifacts. No project code, install script or build was run.
+
+**Verification.** Ten JUnit cases and eight desktop/mobile Playwright cases passed. Cases include traversal, nested ignores, Windows junctions, size budgets, equal-size and equal-mtime edits, duplicate roots, scoped read-only previews, archive/restore, failed-scan recovery and removal with the fixture source still present. The Next.js production build, TypeScript check, launcher restart and versioned SQL migrations passed. Screenshots in `docs/screenshots` show a disposable Orbit Ledger fixture.
+
+**Limitations.** Single owner and one local worker. Standalone SHA-1 worktrees on a fixed local disk are supported. Linked worktrees, external Git object stores, large or delta-compressed Git commit records, non-UTF-8 source and unrecognized file types have limited or no coverage. Up to eight first-parent commits and thirty recent scan records are shown. No full source snapshots are stored. Secret matching is conservative and cannot recognize every possible credential. A refresh still reads eligible bytes to verify hashes. See [the learning exercises](LEARNING.md) and [the API contract](ARCHITECTURE.md).

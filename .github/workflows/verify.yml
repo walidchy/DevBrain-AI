@@ -45,7 +45,10 @@ jobs:
       - name: Exercise the full stack
         working-directory: frontend
         run: |
-          SPRING_DATASOURCE_USERNAME=devbrain_ci DEVBRAIN_DB_PASSWORD=ephemeral-ci-only java -Xmx256m -jar ../backend/target/devbrain-api-0.1.0.jar > "$RUNNER_TEMP/devbrain-api.log" 2>&1 &
+          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/001_repository_catalog.sql
+          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/002_structure_evidence.sql
+          export DEVBRAIN_TEST_TOKEN="$(openssl rand -hex 32)"
+          DEVBRAIN_ACCESS_TOKEN="$DEVBRAIN_TEST_TOKEN" SPRING_DATASOURCE_USERNAME=devbrain_ci DEVBRAIN_DB_PASSWORD=ephemeral-ci-only java -Xmx256m -jar ../backend/target/devbrain-api-0.1.0.jar > "$RUNNER_TEMP/devbrain-api.log" 2>&1 &
           api_pid=$!
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
           curl --retry 40 --retry-delay 1 --retry-all-errors --fail --silent http://127.0.0.1:8180/actuator/health/readiness

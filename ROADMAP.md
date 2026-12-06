@@ -1,13 +1,13 @@
 # Sixty-day development roadmap
 
-Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Milestone one is implemented. The remaining entries are planned acceptance criteria.
+Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Milestones one and two are implemented and verified locally. The remaining entries are planned acceptance criteria.
 
 **Cadence for every milestone.** Day one studies the concepts using the previous release. Day two records the architecture decision, threat boundary, acceptance cases and expected cost on the laptop. Days three and four implement a narrow end-to-end feature. Day five runs automated tests and the manual journey. Day six updates the five project documents, traces the actual source with examples in LEARNING.md, completes the exercise and records evidence and limitations in PROGRESS.md. Create the milestone Git commit only after verification passes. Never push or edit an analyzed repository.
 
 | Days | Milestone and functional deliverable | Acceptance journey |
 | --- | --- | --- |
 | 01–06 | 1 · Workbench foundation | Launch the stack, open the dashboard, verify readiness |
-| 07–12 | 2 · Workspace and safe local import | Select a permitted folder and view a safe inventory |
+| 07–12 | 2 · Repository intelligence | Register an authorized Git directory, inspect evidence and explore verified source |
 | 13–18 | 3 · Source indexing and syntax | Open a Python symbol at its recorded lines |
 | 19–24 | 4 · Architecture explorer | Follow a dependency edge to source |
 | 25–30 | 5 · Git and GitHub integration | Import a permitted revision and inspect its history |
@@ -25,19 +25,19 @@ Ten six-day learning milestones, with a usable release at each boundary. Days ar
 
 **Verify and practice.** Exercise the unavailable database case in JUnit, both viewport sizes in Playwright, and the launcher in Windows. Predict each probe's behavior when a dependency fails. Limit the release to a local empty workspace.
 
-### 2 · Workspace and safe local import
+### 2 · Repository intelligence
 
-**Concepts and design.** Authentication versus authorization, canonical paths, allowlists, transactions and ownership. Introduce Spring Security for local sign-in, JPA/Hibernate for domain relationships and Flyway for versioned schema evolution. Model workspaces, membership, repository registration and snapshot manifests.
+**Concepts and design.** Canonical paths, anchored directory access, DFS, hashes, relational ownership and local authorization. The single Windows account owns the catalog. Numbered SQL migrations and JDBC batches extend the native database bootstrap. Multi-user membership and ORM mapping remain future decisions.
 
-**Build and read.** Implement membership-checked workspace selection, explicit root registration, bounded read-only enumeration, sensitive-content filtering and an inventory view. Trace a path from request to the authorization check, scanner and manifest transaction.
+**Built and studied.** Register, refresh, archive, restore and remove repositories. A bounded worker indexes safe text and records Git history, technologies, statistics and change counts. The explorer reads by repository/file IDs and verifies current bytes against the published hash. Follow the implementation from RepositoryApi to Catalog, ScanWorker and RepositoryScanner.
 
-**Verify and practice.** Automate traversal, junction, credential canary, binary, oversized input and cross-workspace tests. Manually import a tiny fixture and compare original file hashes. Exercise a deny rule and explain why an extension blocklist alone fails. Limit support to explicitly approved local directories.
+**Verified and practiced.** JUnit fixtures cover ignores, links, limits, hashes and evidence. Playwright exercises real import, change detection, failed-scan recovery, archive and removal. Measurements from LifeOS, AutoSphere and Sentinel AI are in PROGRESS.md. Exercises in LEARNING.md cover DFS versus BFS and timestamp-preserving edits. The release supports one owner and a bounded UTF-8 working-tree inventory.
 
 ### 3 · Source indexing and syntax
 
 **Concepts and design.** Immutable snapshots, content hashes, parse trees, source offsets and incremental invalidation. Use Python AST for Python symbols and Tree-sitter for a small supported TypeScript subset. The bounded analyzer reads filtered bytes as data.
 
-**Build and read.** Store file fingerprints, definitions, imports and line spans. Add a symbol browser. Trace one function from parser node through the result contract to the UI.
+**Build and read.** Extend the existing file fingerprints with definitions, imports and source spans. Add a symbol browser. Trace one function from parser node through the result contract to the UI.
 
 **Verify and practice.** Use Pytest fixtures for syntax errors, Unicode, CRLF and stable lines. Rerun one unchanged and one edited file and inspect index updates. Compare a multiline definition with a regex result. Document language coverage and unresolved constructs.
 

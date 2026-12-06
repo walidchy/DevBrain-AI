@@ -63,7 +63,7 @@ export default function Home() {
             <div className="release">
               <GitBranch size={14} />
               <span>v0.1.0</span>
-              <i /> Foundation release
+              <i /> Local repository intelligence
             </div>
           </div>
           <StackFigure />
@@ -73,7 +73,7 @@ export default function Home() {
             <span className="eyebrow">
               <span className="rule" /> ARCHITECTURE
             </span>
-            <span className="mono quiet">MILESTONE 01 / 10</span>
+            <span className="mono quiet">MILESTONE 02 / 10</span>
           </div>
           <h2>
             Inside the foundation<span className="accent">.</span>

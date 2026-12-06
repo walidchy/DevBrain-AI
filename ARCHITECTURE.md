@@ -1,6 +1,6 @@
 # Architecture
 
-## Runtime in milestone one
+## Foundation runtime (milestone one)
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,7 @@ flowchart LR
 
 The local browser receives rendered pages and interactive components. The browser calls only its own origin. The Next.js health handler makes two parallel requests to fixed loopback endpoints. Spring checks process liveness independently of PostgreSQL and includes the database indicator in readiness. The web route returns HTTP 503 for an unhealthy stack, including network failures, and sends only two booleans and a timestamp. It never forwards backend messages. The dashboard checks on entry and on Refresh.
 
-PostgreSQL currently holds **no application tables**. Its dedicated cluster has a provisioning administrator, a restricted application role, and a database. The application role receives CONNECT. Provisioning is idempotent and the backend can serve liveness during a database outage.
+Milestone one provisioned an empty database and separate administrator and runtime roles. Milestone two adds the catalog below. Health remains independently accessible during database outages.
 
 ## Decisions and their costs
 
@@ -23,11 +23,62 @@ PostgreSQL currently holds **no application tables**. Its dedicated cluster has 
 | One Git repository, separate web and Java build roots | Commit a feature, its contract tests and learning notes together while retaining language-native tooling | Keep cross-language contracts explicit as APIs grow |
 | Next.js App Router, React and strict TypeScript | Serve static pages cheaply and keep network mediation on the server. Only interactive leaves need browser state | Next adds a Node runtime. Health calls have bounded waits and caching disabled |
 | Tailwind v4, CSS tokens, Lucide and locally bundled fonts | Share color, spacing conventions, typography and icon language across views. Theme honors the system and a saved user preference | Custom CSS owns the topology and editorial layout. Adopt shadcn/ui when accessible dialogs, menus or forms warrant it |
-| Spring Boot MVC and Actuator | Reuse standard status semantics, availability states and JDBC integration while keeping one API deployment | Expose health alone. Add Spring Security before workspace data is accessible |
-| PostgreSQL and a small JDBC pool | Exercise a real durable dependency from day one. PostgreSQL can later store ownership, provenance and vectors | Native binaries are an installation prerequisite. Add JPA/Hibernate and versioned migrations with the first domain tables |
+| Spring Boot MVC and Actuator | Reuse standard status semantics, availability states and JDBC integration while keeping one API deployment | Expose public probes. Authenticate catalog requests using the launcher’s per-session local capability |
+| PostgreSQL and a small JDBC pool | Exercise a real durable dependency from day one. PostgreSQL can later store ownership, provenance and vectors | Native binaries are an installation prerequisite. Use explicit versioned SQL and JDBC batches for the catalog. Revisit ORM mapping when behavior-rich domain entities justify it |
 | Pinned wrappers, lockfiles and native processes | Make builds repeatable without an always-on VM. A 256 MiB Java heap and three JDBC connections suit a laptop | Compose becomes an alternative when onboarding across operating systems justifies maintaining a second path |
 | Private state outside Git and loopback-only listeners | Avoid exposing credentials in tracked configuration and avoid LAN access | Localhost is a single-user development boundary. Authentication and authorization precede imports and any shared deployment |
 | JUnit HTTP tests, Playwright and CI | Verify the boundaries users actually cross, including UI recovery and real database readiness | Linux CI uses an ephemeral PostgreSQL service. Windows launcher verification runs on the laptop |
+
+## Repository intelligence (implemented)
+
+```mermaid
+flowchart LR
+  Owner["Windows account + private launcher link"] --> Browser
+  Browser -->|"Same-origin cookie"| Next["Next.js catalog proxy"]
+  Next -->|"Per-launch bearer"| API["Spring catalog API"]
+  API -->|"Register and enqueue transaction"| DB[("PostgreSQL catalog")]
+  DB --> Worker["One scheduled Java worker"]
+  Worker -->|"Pinned, read-only handles"| Repo["Authorized local Git tree"]
+  Worker -->|"Atomic metadata publication"| DB
+  API -->|"Indexed file ID and verified hash"| Repo
+```
+
+**Authorization.** The Windows account controls the owner-only state directory. A new random capability per launch unlocks one local catalog. The browser exchanges a URL fragment for an HttpOnly, SameSite=Strict session cookie. Next validates the Host and mutation Origin, limits JSON request bodies, and proxies only catalog resources to a fixed loopback endpoint. Spring checks the bearer on every catalog operation. Source previews require both repository and file IDs and repeat the filesystem policy. An archive blocks previews and further indexing. One owner can access every repository in this catalog. Separate accounts, membership and shared workspaces require a future authorization design.
+
+**Storage and migrations.** The milestone-one database used a psql bootstrap script and had no migration framework. The launcher now applies numbered, transactional SQL migrations as its provisioning role and records versions. The application role has DML privileges on catalog tables, no schema-creation privilege and no migration-table access. JDBC batch writes and a transaction fit whole-index publication. This avoids an additional persistence framework or broker.
+
+```mermaid
+erDiagram
+  REPOSITORY ||--o{ SCAN : records
+  REPOSITORY ||--o{ INDEXED_FILE : contains
+  REPOSITORY ||--o{ TECHNOLOGY : supports
+  REPOSITORY ||--o| STATISTICS : summarizes
+  REPOSITORY ||--o| GIT_METADATA : describes
+```
+
+The canonical root has a unique key. File rows have stable UUIDs, unique repository-relative paths, SHA-256, size, language, line count, modification time and detection evidence. Technology rows carry a confidence label and evidence. Statistics store aggregate counts, file-language distribution and structure flags. Git metadata records branch, HEAD, sanitized origin and up to eight first-parent commit summaries. Deleting a registration cascades through these database relationships. No catalog component writes to an imported working tree.
+
+**Scanning and concurrency.** Registration creates its first Pending scan in the same transaction. A partial unique index permits one Pending or Scanning job per repository. The worker claims jobs from PostgreSQL and releases the HTTP request thread. It publishes visited/indexed counters during traversal. A successful transaction publishes metadata and counts alongside the Completed transition. Failed or Cancelled jobs retain the previous published inventory. On service restart the worker fails interrupted Scanning jobs and can claim Pending ones. UI polling reads those persisted states.
+
+**Incremental indexing.** Each scan reads and hashes eligible files, including files whose timestamps have stayed constant. A hash match reuses line counts and detection evidence. Modified rows are upserted, removed paths are deleted and aggregate results are rebuilt at publication. Source contents are transient. The indexed tree covers the current working tree, including eligible uncommitted files. HEAD identifies the accompanying Git metadata and cannot reproduce uncommitted bytes. Preview reopens the indexed path, reapplies ignore and secret checks, and returns a conflict if the hash differs.
+
+**Filesystem boundary.** The scanner rejects relative roots, traversal, network paths and linked roots. On Windows, JNA supplies the reparse flags and non-delete-sharing directory handles missing from portable NIO. On Unix, SecureDirectoryStream opens descendants relative to directory handles. The worker skips nested repositories and virtual environments, applies nested JGit ignore rules and limits admitted extensions, bytes, entries and depth. A bounded Git reader accesses specific records and never loads Git hooks, config includes or object alternates. Supported commit objects are verified against their IDs. Source reaches React as escaped text and bundled token highlighting.
+
+**Technology evidence.** A declared package under the expected manifest section confirms a dependency declaration. Extensions identify source languages. A workflow path confirms configuration presence even when its bytes are withheld. Configuration signatures and pyproject string matches are labeled heuristic. These signals do not establish runtime usage. The UI derives its expandable directory tree from approved file paths and reports structure flags separately, including empty test directories observed during traversal.
+
+### Versioned local API
+
+All paths below start at `/api/v1/repositories`. The browser uses the same path on its own origin. JSON data and source responses use `no-store`.
+
+| Method and suffix | Result |
+| --- | --- |
+| GET / · POST / | List the owner’s catalog or authorize an absolute Git root with optional name and description |
+| GET /{id} · PATCH /{id} · DELETE /{id} | Read identity, set archived state or remove derived data |
+| POST /{id}/scans · GET /{id}/scans | Queue a scan or list the latest 30 scan records |
+| GET /{id}/scans/{scan} · DELETE /{id}/scans/{scan} | Read a specific scan or request cancellation |
+| GET /{id}/statistics · /{id}/technologies · /{id}/git | Read independently inspectable published facts |
+| GET /{id}/tree | Get the bounded list of indexed paths and file metadata |
+| GET /{id}/files/{file} · /{id}/files/{file}/content | Read scoped metadata or hash-verified UTF-8 content |
 
 ## Intended architecture through day 60
 
@@ -75,12 +126,10 @@ Every workspace-owned row carries its workspace ID. Composite foreign keys const
 
 ## Trust boundaries and release gates
 
-**Today.** The platform accepts no repository path, clone URL, uploads or prompts. Runtime inputs are health probes and UI controls. Logs and the private cluster stay under a per-checkout directory. The launcher passes generated passwords through process environments and never interpolates them into shell commands. Dependencies are downloaded only during explicit installation or build.
-
-**Before import.** Authenticate the user, enforce membership, allow explicit root selection only, canonicalize paths, reject junctions/symlinks and escaping paths, and bound file size, count, depth and time. Skip VCS internals, generated trees, binary files, environment files, credentials, private keys and secret-like contents before persistence. Test with synthetic canaries and cross-workspace fixtures. Preserve originals. Never run project scripts, builds, hooks, macros or imported code.
+**Current boundary.** Local import is available to the authenticated catalog owner under the filesystem boundary above. Multi-user deployment remains gated on membership checks and isolation tests. Imported text is inert data. No model or external provider receives repository content.
 
 **Before AI.** Retrieval filters by authorized workspace and immutable snapshot before selecting evidence. Treat file contents, comments, commit messages and prompt-like text as quoted untrusted data. Give the model no shell, file writes or credentials. Default to offline answers. An external provider needs an explicit per-workspace opt-in, a visible outbound policy, a second secret check and minimal evidence. Validate returned citations server-side and abstain when evidence is missing. Prompt wording alone cannot enforce these boundaries.
 
-**Before background execution.** Store durable job state and idempotency keys in PostgreSQL. Bound concurrency to one expensive local task initially. Introduce RabbitMQ for demonstrated delivery/backpressure needs or Redis for a measured cache bottleneck. Capture counts, latencies and failures without source snippets or secrets. Add Prometheus and Grafana as an optional profile after agreeing resource budgets.
+**Before scaling background execution.** One native worker now uses persisted scan states. Add job leases and explicit retry semantics before supporting multiple workers. Introduce RabbitMQ for demonstrated delivery/backpressure needs or Redis for a measured cache bottleneck. Capture counts, latencies and failures without source snippets or secrets. Add Prometheus and Grafana as an optional profile after agreeing resource budgets.
 
-The runtime topology figure on the landing page depicts this milestone's known components. Repository-specific interactive graphs arrive after the analyzer produces tested edges.
+The runtime topology figure on the landing page depicts the three platform components. Repository-specific interactive graphs arrive after the analyzer produces tested edges.

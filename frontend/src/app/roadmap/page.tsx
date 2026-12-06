@@ -81,8 +81,8 @@ export default function Roadmap() {
                 <h2>{title}</h2>
                 <p>{description}</p>
               </div>
-              <span className={i === 0 ? "phase current" : "phase"}>
-                {i === 0 ? "Available" : "Planned"}
+              <span className={i < 2 ? "phase current" : "phase"}>
+                {i < 2 ? "Available" : "Planned"}
               </span>
             </li>
           ))}

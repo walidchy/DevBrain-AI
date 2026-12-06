@@ -27,6 +27,9 @@ test("inspect the architecture, persist the theme and navigate to the roadmap", 
 test("open the empty workspace and recover from unavailable probes", async ({
   page,
 }) => {
+  await page.route("**/api/v1/repositories", (route) =>
+    route.fulfill({ json: [] }),
+  );
   let available = false;
   await page.route("**/api/health", (route) =>
     route.fulfill({

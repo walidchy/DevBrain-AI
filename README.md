@@ -1,6 +1,6 @@
 # DevBrain AI
 
-DevBrain AI is a local engineering workbench for learning how software moves from raw source files to an architecture graph and evidence-backed answers. Milestone one ships the landing page, interactive **platform** diagram, workspace shell, ten-stage roadmap, and live runtime checks. The repository collection starts empty. Importing code begins in milestone two.
+DevBrain AI is a local engineering workbench. Register a Git working tree to explore its files, inspect technology evidence, read recent commits and compare successive scans. The web interface, Java worker and database run on your laptop. The platform diagram, roadmap and runtime probes from milestone one remain available.
 
 ## Install on Windows 11
 
@@ -20,6 +20,8 @@ If you already have this checkout, open PowerShell at its root and skip cloning.
 
 ## Build
 
+If the launcher is already running, stop it before rebuilding. Windows locks the running jar. Start the launcher again after the build to apply pending catalog migrations.
+
 ```powershell
 cd backend
 .\mvnw.cmd -B -ntp verify
@@ -38,7 +40,7 @@ Double-click **Start-DevBrainAI.bat**, or run `.\Start-DevBrainAI.bat` in PowerS
 
 | Service | Local endpoint | Expected result |
 | --- | --- | --- |
-| Web interface | http://127.0.0.1:3100/dashboard | Empty repository collection and two runtime checks |
+| Web interface | http://127.0.0.1:3100/dashboard | Authenticated repository collection and two runtime checks |
 | Browser-facing health | http://127.0.0.1:3100/api/health | Boolean `live`, `ready`, and a timestamp |
 | API liveness | http://127.0.0.1:8180/actuator/health/liveness | HTTP 200 while the API can serve requests |
 | API readiness | http://127.0.0.1:8180/actuator/health/readiness | HTTP 200 when the API can acquire a database connection, otherwise 503 |
@@ -52,11 +54,25 @@ Press **Ctrl+C in the launcher window** for orderly shutdown, or run this from a
 
 Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`. The launcher prints the exact location. Moving the checkout selects a different state directory. It contains the cluster, service logs and two user-bound DPAPI-encrypted credentials. The launcher supplies a temporary owner-readable password file to `initdb` and removes it after initialization. Admin credentials reach the provisioning client, and only the application password is passed to Java. Use the printed log directory to diagnose startup. Never share this directory or use it as a repository import source.
 
+### Import and explore
+
+1. Open the private sign-in URL in `workspace-link.txt` under the state directory printed by the launcher. Opening that URL exchanges the fragment for a browser session and removes the fragment from the address bar. The link rotates on each launch. Keep it private.
+2. In **Workspace → Import repository**, enter the absolute path of a local Git working tree, an optional name and a description. **Authorize and scan** grants read access to that directory and queues its first index.
+3. **Overview** shows file counts, source lines, language distribution by file count, manifests, technology evidence and first-parent commits. **Explorer** supports directory expansion, filename search, language filters, adjustable tree width and line-numbered previews. Copy code copies the complete verified file.
+4. **Refresh index** compares the current working tree with the last successful scan. **Scan history** shows actual visited and indexed counts and file changes. Cancel a pending or running scan to keep the previous index.
+5. **Settings** shows the location, import date and latest successful scan. Archive disables new scans and previews. Removal deletes the catalog entry and its derived data. The working tree stays on disk.
+
+![Repository overview with the disposable Orbit Ledger fixture](docs/screenshots/repository-overview.png)
+
+[View the source explorer screenshot](docs/screenshots/source-explorer.png)
+
 ### Configuration and development
 
 The launcher owns the loopback addresses and ports above. Leave framework overrides such as `SPRING_DATASOURCE_*` and `SERVER_*` unset when using it. Database settings, pool limits and health exposure live in `backend/src/main/resources/application.properties`. No API key, dotenv file, GPU, Python environment or Docker daemon is needed.
 
-For frontend hot reload, stop the stack, run `npm.cmd run dev` in `frontend` and visit port 3100. The shell remains usable and reports the disconnected backend. To run Spring independently against your own PostgreSQL, provision a dedicated login with CONNECT permission, supply `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `DEVBRAIN_DB_PASSWORD` in the **backend process environment**, then run `.\mvnw.cmd spring-boot:run` in `backend`. Keep credentials out of command history, frontend environment variables and Git.
+For frontend hot reload, stop the stack, run `npm.cmd run dev` in `frontend` and visit port 3100. The shell remains usable and reports the disconnected backend. For a separate database, apply the numbered SQL files in `scripts/database/migrations` in order with psql as the migration owner. Grant the runtime login schema USAGE and table DML as shown in `bootstrap.sql`. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `DEVBRAIN_DB_PASSWORD` and a random 64-character lowercase hex `DEVBRAIN_ACCESS_TOKEN` in the backend process environment. The launcher handles this automatically on Windows. Keep passwords and workspace keys out of shell history and Git.
+
+Scanner defaults are 6,000 indexed files, 512 KiB per file and 64 MiB of candidate text per scan. Spring properties `devbrain.scan.max-files`, `devbrain.scan.max-file-bytes` and `devbrain.scan.max-bytes` override those limits. Set the corresponding environment variables `DEVBRAIN_SCAN_MAXFILES`, `DEVBRAIN_SCAN_MAXFILEBYTES` and `DEVBRAIN_SCAN_MAXBYTES` before launching. Exceeding an aggregate budget fails the scan and preserves the previous index.
 
 ### Troubleshooting
 
@@ -75,9 +91,9 @@ npx.cmd playwright install chromium
 npm.cmd run test:e2e
 ```
 
-To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` instead of installing Chromium. With the full launcher running, set `$env:DEVBRAIN_LIVE = '1'` before the browser tests to include the real PostgreSQL round trip. Browser-only tests use controlled responses for failure and recovery. GitHub Actions defines the Linux verification path with an ephemeral PostgreSQL service.
+To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` instead of installing Chromium. With the full launcher running, set `$env:DEVBRAIN_TEST_LINK_FILE` to the absolute path of the launcher's `workspace-link.txt` and `$env:DEVBRAIN_LIVE = '1'` before the browser tests to include the real PostgreSQL round trip. Browser-only tests use controlled responses for failure and recovery. GitHub Actions defines the Linux verification path with an ephemeral PostgreSQL service.
 
-**Manual walkthrough.** Open the landing page, select Storage on the topology diagram, switch the theme, and reload. Navigate by keyboard to Open workspace. Refresh runtime health, check both results, then follow the import milestone link. Stop the launcher and confirm all three ports are released. Restart it and check readiness again.
+**Manual walkthrough.** Open the landing page, select Storage on the topology diagram, switch the theme, and reload. Navigate by keyboard to Open workspace. Refresh runtime health, import a disposable Git directory, open a source file and compare its lines with your editor. Refresh its index after changing the fixture. Stop the launcher and confirm all three ports are released. Restart it and check readiness again.
 
 ## Source guide
 
@@ -86,7 +102,7 @@ To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` ins
 | `frontend/src/app` | Landing page, dashboard, roadmap, global design tokens and same-origin health route |
 | `frontend/src/components` | Interactive topology, theme control, navigation and runtime health panel |
 | `backend/src/main` | Spring Boot entry point and runtime policy |
-| `backend/src/test`, `frontend/tests` | HTTP contract tests and desktop/mobile browser journeys |
+| `backend/src/test`, `frontend/tests` | Scanner policy, Git and health contract tests, plus desktop/mobile import and exploration journeys |
 | `scripts` | Windows lifecycle and database provisioning |
 | `.github/workflows` | Automated verification definition |
 

@@ -116,9 +116,11 @@ try {
     }
     try {
         $env:DEVBRAIN_DB_PASSWORD = $appPassword
+        $env:DEVBRAIN_ACCESS_TOKEN = -join (([guid]::NewGuid().ToString('N')),([guid]::NewGuid().ToString('N')))
+        $workspaceLink = 'http://127.0.0.1:3100/dashboard#access=' + $env:DEVBRAIN_ACCESS_TOKEN
         $api = Start-Process -FilePath $java -ArgumentList '-Xmx256m -jar "backend\target\devbrain-api-0.1.0.jar"' -WorkingDirectory $project -WindowStyle Hidden -PassThru -RedirectStandardOutput "$state\api.log" -RedirectStandardError "$state\api-error.log"
     } finally {
-        Remove-Item Env:DEVBRAIN_DB_PASSWORD -ErrorAction SilentlyContinue
+        Remove-Item Env:DEVBRAIN_DB_PASSWORD,Env:DEVBRAIN_ACCESS_TOKEN -ErrorAction SilentlyContinue
         $appPassword = $null
     }
     Wait-Endpoint 'http://127.0.0.1:8180/actuator/health/readiness' $api
@@ -126,12 +128,15 @@ try {
     $web = Start-Process -FilePath $node -ArgumentList 'node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100' -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput "$state\web.log" -RedirectStandardError "$state\web-error.log"
     Wait-Endpoint 'http://127.0.0.1:3100/api/health' $web
     Write-Host "Open http://127.0.0.1:3100  |  Logs: $state"
+    [IO.File]::WriteAllText("$state\workspace-link.txt", $workspaceLink)
+    Write-Host "Open the private sign-in link in $state\workspace-link.txt to access your repository collection."
     Write-Host 'Keep this window open. Press Ctrl+C here to stop.'
     while (!(Test-Path -LiteralPath $signal)) {
         if ($web.HasExited -or $api.HasExited) { throw 'A service exited. Check the runtime logs.' }
         Start-Sleep -Seconds 1
     }
 } finally {
+    if ($null -ne $web -and (Test-Path -LiteralPath "$state\workspace-link.txt")) { Remove-Item -LiteralPath "$state\workspace-link.txt" }
     foreach ($process in $web, $api) {
         if ($null -ne $process -and !$process.HasExited) { $process.Kill(); $process.WaitForExit() }
     }
