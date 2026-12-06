@@ -39,6 +39,8 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 ### 3 · Source indexing and syntax
 
+**In progress.** The standalone Python extractor returns qualified definitions, imports, byte identity and inclusive line ranges. Tests cover nested and multiline definitions, Unicode, CRLF, error handling and inert input. The catalog integration, stored spans, TypeScript subset and symbol browser are still open. The day 18 acceptance journey requires opening a verified source span from the workspace.
+
 **Concepts and design.** Immutable snapshots, content hashes, parse trees, source offsets and incremental invalidation. Use Python AST for Python symbols and Tree-sitter for a small supported TypeScript subset. The bounded analyzer reads filtered bytes as data.
 
 **Build and read.** Extend the existing file fingerprints with definitions, imports and source spans. Add a symbol browser. Trace one function from parser node through the result contract to the UI.

@@ -97,6 +97,17 @@ To use an installed Microsoft Edge, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` ins
 
 **Manual walkthrough.** Open the landing page, select Storage on the topology diagram, switch the theme, and reload. Navigate by keyboard to Open workspace. Refresh runtime health, import a disposable Git directory, open a source file and compare its lines with your editor. Refresh its index after changing the fixture. Stop the launcher and confirm all three ports are released. Restart it and check readiness again.
 
+## Try Python symbol extraction
+
+Milestone 3 has a standalone analyzer for development. With Python 3.13 installed, run this from the DevBrain checkout in PowerShell. The running workspace still uses the existing file index.
+
+```powershell
+'def health(): return True' | python -I -B analyzer/python_symbols.py
+python -I -B -m unittest discover -s analyzer/tests -v
+```
+
+The first command reports a function named `health` spanning lines 1–1, alongside the SHA-256 of the actual bytes received. The tool accepts one UTF-8 input on standard input. It returns definitions, import declarations and inclusive line ranges. Syntax errors, invalid encoding and excess input have distinct statuses. Python is optional for launching the web application.
+
 ## Source guide
 
 | Path | Responsibility |

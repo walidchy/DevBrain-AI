@@ -100,6 +100,12 @@ The shared layout keeps navigation available while changing repository routes. O
 
 Theme and rail preferences can live in browser storage. The launcher key is exchanged for an HttpOnly, SameSite=Strict API cookie. The account lock endpoint expires it after a same-origin check. React renders file tokens as text. Next.js restricts frame ancestors, connections, base URLs, forms, fonts, images, objects and workers. Adding a script nonce policy requires separate hydration and caching verification. Self-hosted fonts and a local WebP product capture avoid third-party asset requests.
 
+## Python analyzer boundary · First milestone 3 increment
+
+The standalone `analyzer/python_symbols.py` process accepts a single UTF-8 byte stream on standard input. SHA-256 covers the bytes before BOM decoding or newline interpretation. A bounded token pass precedes Python's built-in AST parser. The current budgets are 64 KiB and 2,048 tokenizer tokens per invocation, including structural tokens. An iterative tree walk emits class and function definitions and import declarations as JSON. Line ranges are one-based and inclusive. Invalid input returns a short status with no source excerpt.
+
+Python supplies the grammar and line information directly. A CLI makes the parser testable without an additional server, database, model, package installation or change to the launcher. The current caller supplies trusted fixture inputs during development. Repository integration must use the authorized preview boundary, check the digest before publishing spans, and bound the child process lifetime and resources. The web application does not invoke the analyzer yet.
+
 ## Intended architecture through day 60
 
 ```mermaid

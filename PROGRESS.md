@@ -1,5 +1,20 @@
 # Project progress
 
+## Release status · December 6, 2026
+
+Two of the ten six-day learning milestones are complete, along with the product design checkpoint. This corresponds to the deliverables planned through day 12. The next user-facing acceptance case is to select a Python definition and open its verified source lines.
+
+| Area | Evidence from the status check |
+| --- | --- |
+| Running application | The loopback web health endpoint returned `live=true` and `ready=true`. The authenticated catalog reported Completed for all three repositories. |
+| Indexed workload | LifeOS, AutoSphere and Sentinel AI together contain 402 eligible files and 35,559 source lines in their published indexes. These figures describe the last successful scans. |
+| Released baseline | GitHub `main` and the clean checkout matched `846ba96`. The Linux workflow passed backend verification, the web build and the full-stack browser suite. [Workflow run](https://github.com/walidchy/DevBrain-AI/actions/runs/47649151577) |
+| Current use | A developer can import a local Git tree, inspect manifests and history, open verified file contents and compare rescans. The release supports one local owner. |
+| Milestone 3 in progress | The first development increment extracts Python definitions and imports from standalone inputs. Connecting it to authorized indexed files, persisting spans, adding TypeScript coverage and opening a symbol in the workspace remain outstanding. |
+| Later milestones | Milestone 4 uses source spans for dependency navigation. Semantic search and the cited assistant follow in milestones 6 and 7. |
+
+**New verification.** Seven Python CLI tests passed on Windows with Python 3.13.2 under unittest and Pytest. A valid string literal that triggers a parser warning also verified that the CLI keeps source-bearing diagnostics off stderr. They exercised nested and async definitions, relative imports and aliases, CRLF and Unicode, stable output, byte and token limits, safe parse failures and inert input. A separate PowerShell smoke check returned `health` as a function on line 1. No project rescan was needed for this report. The published indexes and functioning dashboard remain the milestone 2 baseline.
+
 ## Milestone 1 · Workbench foundation
 
 Verified on Windows 11 on 2026-12-05. The local release contains a Next.js landing page, selectable runtime diagram, persisted light/dark theme, dashboard shell, roadmap view, Spring health API, and a native PostgreSQL cluster. The full 60-day plan is in [ROADMAP.md](ROADMAP.md).
