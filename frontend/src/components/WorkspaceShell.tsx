@@ -26,8 +26,8 @@ import { Dialog } from "./Dialog";
 import { useWorkspace } from "./WorkspaceData";
 const places = [
   { name: "Overview", href: "/dashboard", Icon: LayoutDashboard },
-  { name: "Repositories", href: "/dashboard#repositories", Icon: FolderGit2 },
-  { name: "Runtime health", href: "/dashboard#health", Icon: Activity },
+  { name: "Repositories", href: "/dashboard/repositories", Icon: FolderGit2 },
+  { name: "Runtime health", href: "/dashboard/health", Icon: Activity },
   { name: "Guide", href: "/guide", Icon: BookOpen },
   { name: "Roadmap", href: "/roadmap", Icon: Map },
 ];
@@ -40,7 +40,7 @@ type Panel =
   | "Navigation"
   | null;
 export default function WorkspaceShell({ children }: { children: ReactNode }) {
-  const { items, locked, requestImport } = useWorkspace(),
+  const { items, locked, requestImport, unlock } = useWorkspace(),
     pathname = usePathname(),
     router = useRouter(),
     [panel, open] = useState<Panel>(null),
@@ -48,6 +48,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     [compact, collapse] = useState(false),
     [section, setSection] = useState(""),
     [lockError, setLockError] = useState("");
+  const [unlockKey, setUnlockKey] = useState("");
   useEffect(() => {
     const update = () => setSection(location.hash);
     update();
@@ -275,6 +276,37 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
                   ? "This session is locked."
                   : "Local owner session · expires eight hours after sign-in"}
               </p>
+              {locked && (
+                <form
+                  className="unlock-form"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    setLockError("");
+                    try {
+                      await unlock(unlockKey);
+                      setUnlockKey("");
+                      open(null);
+                    } catch (error) {
+                      setLockError((error as Error).message);
+                    }
+                  }}
+                >
+                  <label>
+                    Workspace access key
+                    <input
+                      type="password"
+                      value={unlockKey}
+                      onChange={(event) => setUnlockKey(event.target.value)}
+                      autoComplete="off"
+                      required
+                      autoFocus
+                    />
+                  </label>
+                  <button className="button primary" disabled={!unlockKey}>
+                    Unlock workspace
+                  </button>
+                </form>
+              )}
               {!locked && items && (
                 <button
                   className="button"
@@ -396,7 +428,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
                       ? query.trim()
                       : "";
                     requestImport(path);
-                    go("/dashboard#repositories");
+                    go("/dashboard/repositories");
                   }}
                 >
                   Import local repository

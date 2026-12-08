@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, LockKeyhole, Plus } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Plus } from "lucide-react";
 import { api, type Repository } from "@/lib/catalog";
 import { useWorkspace } from "./WorkspaceData";
 import { Dialog } from "./Dialog";
@@ -12,6 +12,7 @@ export default function RepositoryLibrary() {
     [busy, wait] = useState(false),
     [problem, fail] = useState(""),
     [dirty, mark] = useState(false);
+  const [showKey, reveal] = useState(false);
   function close() {
     if (
       !busy &&
@@ -91,12 +92,21 @@ export default function RepositoryLibrary() {
               <label>
                 Workspace access key
                 <input
-                  type="password"
+                  type={showKey ? "text" : "password"}
                   name="token"
                   autoComplete="off"
                   required
                 />
               </label>
+              <button
+                type="button"
+                className="icon-button"
+                title={showKey ? "Hide workspace key" : "Show workspace key"}
+                aria-label={showKey ? "Hide workspace key" : "Show workspace key"}
+                onClick={() => reveal((value) => !value)}
+              >
+                {showKey ? <EyeOff /> : <Eye />}
+              </button>
               <button className="button" disabled={busy}>
                 Unlock
               </button>
