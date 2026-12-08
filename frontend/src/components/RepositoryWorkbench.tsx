@@ -27,6 +27,7 @@ import {
   type Stats,
 } from "@/lib/catalog";
 const Improvements = dynamic(() => import("./Improvements"));
+const AssistantPanel = dynamic(() => import("./AssistantPanel"));
 const DocumentationDraft = dynamic(() => import("./DocumentationDraft"));
 const QualityPanel = dynamic(() => import("./QualityPanel"));
 const CodeSearch = dynamic(() => import("./CodeSearch"));
@@ -221,6 +222,7 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
               "Explorer",
               "Dependencies",
               "Search",
+              "Assistant",
               "Quality",
               "Documentation",
               "Improvements",
@@ -250,6 +252,9 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
           )}
           {tab === "Search" && (
             <CodeSearch repo={id} files={files} open={open} />
+          )}
+          {tab === "Assistant" && (
+            <AssistantPanel repo={id} files={files} open={open} />
           )}
           {tab === "Documentation" &&
             (stats ? (

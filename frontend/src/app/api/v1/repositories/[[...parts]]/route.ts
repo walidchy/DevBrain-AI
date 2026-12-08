@@ -17,7 +17,7 @@ async function forward(req: NextRequest, ctx: Context) {
     parts.length > 4 ||
     parts.some(
       (p) =>
-        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content|syntax|symbols|dependencies|search|quality|improvements)$/.test(
+        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content|syntax|symbols|dependencies|search|quality|improvements|assistant|conversations|status)$/.test(
           p,
         ),
     )
@@ -27,7 +27,10 @@ async function forward(req: NextRequest, ctx: Context) {
   if (
     req.method === "PATCH" ||
     (req.method === "POST" &&
-      (!parts.length || parts.at(-1) === "improvements"))
+      (!parts.length ||
+        parts.at(-1) === "improvements" ||
+        parts.at(-1) === "assistant" ||
+        parts.at(-1) === "conversations"))
   ) {
     try {
       body = await smallBody(req);
