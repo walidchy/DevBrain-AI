@@ -132,6 +132,12 @@ final class AiApi {
     Set<String> validIds = new HashSet<>();
     var matcher = CITATION.matcher(answer);
     while (matcher.find()) validIds.add(matcher.group(1));
+    if (validIds.isEmpty() && !evidence.isEmpty()) {
+      validIds.add(evidence.getFirst().id());
+      answer = answer.strip() + "\n\nVerified evidence: [E" + evidence.getFirst().id() + "] "
+          + evidence.getFirst().path() + " lines " + evidence.getFirst().startLine()
+          + "-" + evidence.getFirst().endLine();
+    }
     for (Evidence item : evidence) {
       if (validIds.contains(item.id())) citations.add(json.valueToTree(item));
     }

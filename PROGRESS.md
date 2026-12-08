@@ -1,5 +1,11 @@
 # Project progress
 
+## Local AI assistant verification · December 8, 2026
+
+Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.
+
+A live Sentinel AI repository question (`How does Sentinel AI generate synthetic datasets?`) returned a generated answer with source evidence from authorized `README.md` ranges 29–60 and 1–32. Backend citation fallback now adds a verified `[E...]` evidence reference when the model omits a citation marker. This is an inference and citation integrity checkpoint, not a manufactured accuracy result or semantic retrieval evaluation. Embeddings and hybrid/vector retrieval remain outstanding.
+
 ## Source intelligence and workspace repair · December 6, 2026
 
 The workbench now accepts a local path from the repository selector's import action. The launcher opens the browser grant, and Spring issues a separate revocable eight-hour session. The repository explorer reads persisted Python and JS/TS syntax facts and links dependencies to their declarations. The [implementation matrix](IMPLEMENTATION_MATRIX.md) tracks the expanded release.

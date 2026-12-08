@@ -61,7 +61,9 @@ async function forward(req: NextRequest, ctx: Context) {
         },
         cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(
+          parts.at(-1) === "assistant" ? 120000 : 15000,
+        ),
       },
     );
     return new Response(response.body, {
