@@ -60,7 +60,7 @@ Verified on Windows 11 on 2026-12-05. The local release contains a Next.js landi
 | Database outage | Stopped the project cluster. Spring liveness returned 200. The web health response returned 503 with `live=true` and `ready=false` |
 | Recovery | Restarted the same cluster. The next web health response returned 200 with both flags true |
 | Competing launch | A second launcher for the same checkout exited while the original stack continued serving |
-| Restart and shutdown | Relaunched against existing state and reran the live browser suite. The stop command released ports 3100, 8180 and 55432 |
+| Restart and shutdown | Relaunched against existing state and reran the live browser suite. The stop command released ports 3200, 8180 and 55432 |
 | Interface review | Inspected the rendered desktop landing page. Browser tests also checked mobile overflow, interactive labels, navigation and saved theme behavior |
 
 **A Windows-specific lesson.** Oracle's PATH entry can launch a separate JVM. An initial shutdown check found port 8180 still occupied after its parent had exited. The launcher now resolves the actual Java runtime executable before starting Spring. The repeated shutdown check found all three ports free.

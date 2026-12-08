@@ -29,7 +29,7 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       (await readFile(process.env.DEVBRAIN_TEST_LINK_FILE!, "utf8")).trim(),
     ).hash.slice(8);
   const root = await mkdtemp(path.join(os.tmpdir(), "devbrain-orbit-"));
-  const base = "http://127.0.0.1:3100",
+  const base = "http://127.0.0.1:3200",
     headers = { Origin: base };
   let repo = "";
   const write = async (file: string, body: string) => {

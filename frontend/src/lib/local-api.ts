@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const sessionCookie = "devbrain_local";
 export function localRequest(req: NextRequest) {
   const host = req.headers.get("host");
-  if (host !== "127.0.0.1:3100" && host !== "localhost:3100") return false;
+  if (host !== "127.0.0.1:3200" && host !== "localhost:3200") return false;
   const origin = req.headers.get("origin");
   return req.method === "GET"
     ? !origin || origin === "http://" + host

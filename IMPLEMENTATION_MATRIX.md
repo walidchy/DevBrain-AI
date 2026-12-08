@@ -17,8 +17,8 @@ The release is local-first. A feature is "Implemented and verified" only when it
 | API and database intelligence | Not implemented | Framework endpoint extraction and DB schema views remain open. |
 | Keyword and exact symbol search | Implemented and verified | PostgreSQL ranks repository-scoped text ranges. Symbol navigation filters by name. Actual query and citation measurements are in PROGRESS.md. |
 | Semantic/hybrid search, embeddings and vector storage | Not implemented | Workbench search uses the lexical baseline. |
-| AI inference acceptance | Blocked | No local model runtime or configured provider was observed on the laptop. No end-to-end inference was performed. |
-| RAG assistant and evaluation lab | Not implemented | Context orchestration, conversations, provider settings, embeddings and answer evaluation remain open. |
+| AI inference acceptance | Implemented but partially verified | Ollama 0.40.21 and qwen2.5-coder:1.5b (986 MB, Q4_K_M) are installed. Backend provider smoke generation passed; end-to-end browser/RAG acceptance remains under verification. |
+| RAG assistant and evaluation lab | Implemented but partially verified | Repository-scoped Ollama chat, evidence retrieval, citation validation and persisted conversations are implemented. Embeddings, vector search and measured evaluation remain open. |
 | Two syntax-based quality rules | Implemented and verified | Function length and parameter-count review rules link to source. Complexity, duplication, hotspots and broader rules remain open. |
 | Defensive security findings | Not implemented | Application boundary verification is documented separately from project finding analysis. |
 | Markdown overview draft | Implemented and verified | Editable Markdown overview and export. API, schema, module narratives and other formats remain open. |

@@ -36,12 +36,12 @@ The Maven wrapper downloads and verifies a pinned Maven distribution. The fronte
 
 ## Start and stop
 
-Double-click **Start-DevBrainAI.bat**, or run `.\Start-DevBrainAI.bat` in PowerShell. The first launch initializes PostgreSQL and can take longer while it syncs data. Open **http://127.0.0.1:3100** when the launcher prints the address. It starts the built frontend and a Java API with a 256 MiB heap limit. The launcher window stays open to supervise both processes.
+Double-click **Start-DevBrainAI.bat**, or run `.\Start-DevBrainAI.bat` in PowerShell. The first launch initializes PostgreSQL and can take longer while it syncs data. Open **http://127.0.0.1:3200** when the launcher prints the address. It starts the built frontend and a Java API with a 256 MiB heap limit. The launcher window stays open to supervise both processes.
 
 | Service | Local endpoint | Expected result |
 | --- | --- | --- |
-| Web interface | http://127.0.0.1:3100/dashboard | Authenticated repository collection and two runtime checks |
-| Browser-facing health | http://127.0.0.1:3100/api/health | Boolean `live`, `ready`, and a timestamp |
+| Web interface | http://127.0.0.1:3200/dashboard | Authenticated repository collection and two runtime checks |
+| Browser-facing health | http://127.0.0.1:3200/api/health | Boolean `live`, `ready`, and a timestamp |
 | API liveness | http://127.0.0.1:8180/actuator/health/liveness | HTTP 200 while the API can serve requests |
 | API readiness | http://127.0.0.1:8180/actuator/health/readiness | HTTP 200 when the API can acquire a database connection, otherwise 503 |
 | PostgreSQL | `127.0.0.1:55432/devbrain` | Authenticated SQL connections |
@@ -67,19 +67,19 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 
 [View the source explorer screenshot](docs/screenshots/source-explorer.png)
 
-Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3100/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
+Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3200/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
 
 ### Configuration and development
 
 The launcher owns the loopback addresses and ports above. Leave framework overrides such as `SPRING_DATASOURCE_*` and `SERVER_*` unset when using it. Database settings, pool limits and health exposure live in `backend/src/main/resources/application.properties`. The core stack uses local CPU execution. Python 3.13 runs the standard-library analyzer and requires no virtual environment.
 
-For frontend hot reload, stop the stack, run `npm.cmd run dev` in `frontend` and visit port 3100. The shell remains usable and reports the disconnected backend. For a separate database, apply the numbered SQL files in `scripts/database/migrations` in order with psql as the migration owner. Grant the runtime login schema USAGE and table DML as shown in `bootstrap.sql`. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `DEVBRAIN_DB_PASSWORD` and a random 64-character lowercase hex `DEVBRAIN_ACCESS_TOKEN` in the backend process environment. The launcher handles this automatically on Windows. Keep passwords and workspace keys out of shell history and Git.
+For frontend hot reload, stop the stack, run `npm.cmd run dev` in `frontend` and visit port 3200. The shell remains usable and reports the disconnected backend. For a separate database, apply the numbered SQL files in `scripts/database/migrations` in order with psql as the migration owner. Grant the runtime login schema USAGE and table DML as shown in `bootstrap.sql`. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `DEVBRAIN_DB_PASSWORD` and a random 64-character lowercase hex `DEVBRAIN_ACCESS_TOKEN` in the backend process environment. The launcher handles this automatically on Windows. Keep passwords and workspace keys out of shell history and Git.
 
 Scanner defaults are 6,000 indexed files, 512 KiB per file and 64 MiB of candidate text per scan. Spring properties `devbrain.scan.max-files`, `devbrain.scan.max-file-bytes` and `devbrain.scan.max-bytes` override those limits. Set the corresponding environment variables `DEVBRAIN_SCAN_MAXFILES`, `DEVBRAIN_SCAN_MAXFILEBYTES` and `DEVBRAIN_SCAN_MAXBYTES` before launching. Exceeding an aggregate budget fails the scan and preserves the previous index.
 
 ### Troubleshooting
 
-- **Port in use** — inspect the owner with `Get-NetTCPConnection -LocalPort 3100,8180,55432 -State Listen`. Stop the other launcher gracefully or release the occupied port yourself. The launcher never terminates an unrelated listener.
+- **Port in use** — inspect the owner with `Get-NetTCPConnection -LocalPort 3200,8180,55432 -State Listen`. Stop the other launcher gracefully or release the occupied port yourself. The launcher never terminates an unrelated listener.
 - **PowerShell blocks the script** — review the checkout and follow your machine's approved local script policy. The batch file honors that policy.
 - **Missing jar or BUILD_ID** — finish both builds above. Use a JDK with a compiler if Maven reports a release error.
 - **Unclean shutdown** — a forced window close or reboot can interrupt cleanup. Inspect the printed cluster path and process ownership. For a confirmed leftover DevBrain cluster, run `pg_ctl status -D "<printed state path>\postgres"`, then `pg_ctl stop -m fast -D "<printed state path>\postgres"`. Keep the data directory intact. User-bound credentials must be opened by the Windows account that created them.

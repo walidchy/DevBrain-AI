@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  Browser["Browser on this laptop"] -->|"HTTP 3100"| Web["Next.js pages and route handlers"]
+  Browser["Browser on this laptop"] -->|"HTTP 3200"| Web["Next.js pages and route handlers"]
   Web -->|"two bounded GETs on 8180"| API["Spring Boot modular monolith"]
   API -->|"JDBC pool on 55432"| PG[("PostgreSQL • devbrain")]
   Launch["Windows launcher"] --> Web

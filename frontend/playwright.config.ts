@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3100",
+    baseURL: "http://127.0.0.1:3200",
     channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: "retain-on-failure",
   },
@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run start",
-    url: "http://127.0.0.1:3100",
+    url: "http://127.0.0.1:3200",
     reuseExistingServer: !process.env.CI,
     env: { NEXT_TELEMETRY_DISABLED: "1" },
   },

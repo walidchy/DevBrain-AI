@@ -79,7 +79,7 @@ try {
     }
 
     $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
-    foreach ($port in 3100, 8180, 55432) {
+    foreach ($port in 3200, 8180, 55432) {
         if ($listeners.Port -contains $port) { throw "Port $port is already in use. Close its owner before launching." }
     }
     [void][IO.Directory]::CreateDirectory($state)
@@ -120,7 +120,7 @@ try {
     try {
         $env:DEVBRAIN_DB_PASSWORD = $appPassword
         $env:DEVBRAIN_ACCESS_TOKEN = -join (([guid]::NewGuid().ToString('N')),([guid]::NewGuid().ToString('N')))
-        $workspaceLink = 'http://127.0.0.1:3100/dashboard#access=' + $env:DEVBRAIN_ACCESS_TOKEN
+        $workspaceLink = 'http://127.0.0.1:3200/dashboard#access=' + $env:DEVBRAIN_ACCESS_TOKEN
         $api = Start-Process -FilePath $java -ArgumentList '-Xmx256m -jar "backend\target\devbrain-api-0.1.0.jar"' -WorkingDirectory $project -WindowStyle Hidden -PassThru -RedirectStandardOutput "$state\api.log" -RedirectStandardError "$state\api-error.log"
     } finally {
         Remove-Item Env:DEVBRAIN_DB_PASSWORD,Env:DEVBRAIN_ACCESS_TOKEN -ErrorAction SilentlyContinue
@@ -128,9 +128,9 @@ try {
     }
     Wait-Endpoint 'http://127.0.0.1:8180/actuator/health/readiness' $api
     $env:NEXT_TELEMETRY_DISABLED = '1'
-    $web = Start-Process -FilePath $node -ArgumentList 'node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100' -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput "$state\web.log" -RedirectStandardError "$state\web-error.log"
-    Wait-Endpoint 'http://127.0.0.1:3100/api/health' $web
-    Write-Host "Open http://127.0.0.1:3100  |  Logs: $state"
+    $web = Start-Process -FilePath $node -ArgumentList 'node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3200' -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput "$state\web.log" -RedirectStandardError "$state\web-error.log"
+    Wait-Endpoint 'http://127.0.0.1:3200/api/health' $web
+    Write-Host "Open http://127.0.0.1:3200  |  Logs: $state"
     [IO.File]::WriteAllText("$state\workspace-link.txt", $workspaceLink)
     Write-Host "If the browser needs sign-in again, open the private link in $state\workspace-link.txt."
     if (!$NoBrowser) {

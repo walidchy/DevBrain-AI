@@ -3,7 +3,7 @@ import fs from "node:fs";
 import Axe from "@axe-core/playwright";
 (async () => {
   const b = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL }),
-    base = "http://127.0.0.1:3100",
+    base = "http://127.0.0.1:3200",
     fixture = { id: process.env.DEVBRAIN_REVIEW_REPO },
     link = fs.readFileSync(process.env.DEVBRAIN_TEST_LINK_FILE, "utf8").trim();
   let count = 0;
