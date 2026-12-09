@@ -15,6 +15,7 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 \ir migrations/004_search.sql
 \ir migrations/005_improvements.sql
 \ir migrations/006_ai.sql
+\ir migrations/007_embeddings.sql
 GRANT USAGE ON SCHEMA catalog TO devbrain_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA catalog TO devbrain_app;
 REVOKE ALL ON catalog.schema_version FROM devbrain_app;
