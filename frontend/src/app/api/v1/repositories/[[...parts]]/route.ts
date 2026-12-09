@@ -17,7 +17,7 @@ async function forward(req: NextRequest, ctx: Context) {
     parts.length > 4 ||
     parts.some(
       (p) =>
-        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content|syntax|symbols|dependencies|search|quality|improvements|assistant|conversations|status)$/.test(
+        !/^([0-9a-f-]{36}|scans|statistics|technologies|tree|git|files|content|syntax|symbols|dependencies|search|quality|improvements|assistant|conversations|status|knowledge|index)$/.test(
           p,
         ),
     )
@@ -30,6 +30,7 @@ async function forward(req: NextRequest, ctx: Context) {
       (!parts.length ||
         parts.at(-1) === "improvements" ||
         parts.at(-1) === "assistant" ||
+        parts.at(-1) === "index" ||
         parts.at(-1) === "conversations"))
   ) {
     try {
@@ -62,7 +63,7 @@ async function forward(req: NextRequest, ctx: Context) {
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(
-          parts.at(-1) === "assistant" ? 120000 : 15000,
+          ["assistant", "index"].includes(parts.at(-1) ?? "") ? 120000 : 15000,
         ),
       },
     );

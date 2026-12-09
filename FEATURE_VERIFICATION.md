@@ -24,17 +24,17 @@
 | Source explorer | Partial | browser route and source APIs exist |
 | Exact/symbol search | Partial | syntax symbol API |
 | Lexical search | Verified | 1,555 search chunks |
-| Semantic search | Not implemented | no embeddings |
-| Hybrid search | Not implemented | no vector retrieval |
+| Semantic search | Partial | Local Ollama embeddings and exact cosine implemented; live catalog indexing/query acceptance pending |
+| Hybrid search | Partial | RRF fuses lexical and semantic ranks; no labeled relevance evaluation |
 | Ollama provider | Partial | real model discovery and chat |
 | External provider | Not implemented | fixed Ollama URL |
 | Streaming/cancel | Not implemented | blocking HTTP response |
 | Conversation persistence | Partial | 2 records plus list/delete backend |
 | Conversation rename UI | Partial backend | no frontend rename control |
-| RAG | Partial | keyword evidence plus real model response |
-| Verified citations | Partial | server validates retrieved IDs, fallback is not model-driven |
-| Embedding model | Not implemented | no pretrained embedding runtime |
-| Vector storage | Not implemented | no vector table/extension |
+| RAG | Partial | Hybrid evidence path implemented; answer quality and live repository evaluation pending |
+| Verified citations | Partial | Model IDs are checked against retrieved IDs; no citation is synthesized; claim support is not verified |
+| Embedding model | Partial | Local Qwen3 0.6B returns 1,024-dimensional vectors; repository batch indexing needs live verification |
+| Vector storage | Partial | Migration 007 adds repository/file-scoped JSONB vectors; live migration and query check pending |
 | Dependency list | Partial | evidence API and UI |
 | Interactive graph | Not implemented | no graph UI |
 | API intelligence | Not implemented | no route extraction |

@@ -62,15 +62,15 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 **Verify and practice.** Test revoked access, retries, archive traversal, secret exclusions, bounded downloads and commits without file changes using fixture responses. Manually compare two revisions of a small public repository. Explain how a renamed file affects churn. No writes, hooks or checkout-side execution.
 
-### 6 · Semantic code search
+### 6 · Semantic code search · implementation in progress
 
-**Implemented lexical baseline.** PostgreSQL stores stemmed terms for overlapping line ranges and ranks repository-scoped results. AST chunking, embeddings, semantic ranking and hybrid evaluation remain open.
+**Implemented slice.** PostgreSQL stores stemmed terms for overlapping line ranges. The assistant now has local Ollama embeddings, a repository-scoped JSONB vector table, exact cosine search and reciprocal-rank fusion with lexical candidates. The UI can index bounded batches. This is not yet a relevance-verified release: no labeled query set or measured retrieval metric exists.
 
-**Concepts and design.** Lexical scoring, chunk boundaries, vector similarity and retrieval recall. Establish a lexical baseline, then add a small CPU Sentence Transformer and pgvector in the existing database. Record model ID, size, license and retrieval cost before adoption.
+**Concepts and design.** Lexical scoring, chunk boundaries, vector similarity and retrieval recall. The local model is Ollama `qwen3-embedding:0.6b` (639 MB in the local installation); exact cosine avoids a new database extension. Confirm model licensing and measure runtime cost before making a distribution claim.
 
-**Build and read.** Index filtered chunks with line spans and stream bounded embedding batches. Search within a selected workspace and snapshot. Trace one query from candidate selection through ranking to a citation.
+**Build and read.** Index filtered chunks with line spans and bounded embedding batches. Search within the authorized repository and current file hash. Trace one query from candidate selection through fusion to a citation.
 
-**Verify and practice.** Test tenant isolation, repeatable chunking, incremental re-embedding and results on a labeled corpus. Compare lexical and vector rankings manually. Measure latency and RAM at two batch sizes. Keep lexical search available without a model download.
+**Verify and practice.** Test repository isolation, repeatable chunking, stale-hash exclusion and incremental re-embedding. Build a labeled corpus, compare lexical and hybrid rankings, measure latency and RAM, and keep lexical search available when no vectors are indexed.
 
 ### 7 · Grounded code assistant
 

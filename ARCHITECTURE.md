@@ -124,6 +124,14 @@ The ACL-protected launcher link grants a fresh opaque session. The API stores it
 
 The job worker builds a versioned PostgreSQL text index of authorized contents alongside the syntax index. Each chunk spans up to 32 lines with four lines of overlap. CamelCase and underscore identifiers are split before PostgreSQL stems terms and ranks results with `ts_rank_cd`. Search matches by repository, current file hash, language and optional path. Source previews go through the same read-only verification path as symbol navigation. The lexical index has per-file and aggregate work budgets and keeps tokens and line metadata instead of duplicate source text.
 
+### Local assistant retrieval
+
+The repository assistant combines the existing lexical ranking with exact cosine search over local Ollama `qwen3-embedding:0.6b` vectors. The embedding model returns 1,024-dimensional vectors. Source vectors and query vectors use the same local model; source indexing is initiated by the user and processes at most 96 chunks or 1 MB of source text per request, with no more than eight inputs per Ollama call. The `catalog.ai_embedding` table stores JSONB vectors with repository/file ownership, file hash, Git revision, chunk line span and model. Search filters to the authorized repository, current file hash and current lexical chunk version before rank fusion (reciprocal-rank fusion, constant 60). Exact cosine ranking is computed in Java; no vector extension or remote provider is used.
+
+The assistant returns retrieved passages separately from the evidence IDs the model explicitly cites. The server discards citation IDs not present in the retrieved set and does not synthesize missing citations. The UI warns when an answer is uncited and makes stale source locations unavailable. This validates citation identity and location metadata only; it does not prove semantic relevance or claim-level support. A model-generated response can still be incorrect.
+
+The browser exposes repository knowledge counts and a repeatable, bounded indexing action. API requests remain same-origin mediated with the existing session capability. Imported trees stay read-only. Semantic relevance metrics and answer faithfulness remain unverified until a labeled evaluation corpus is built.
+
 The Quality view derives function length and parameter count from published syntax facts. The Documentation view joins last-index metadata and observed technology evidence into a locally editable Markdown draft. The Improvements view stores owner-authored tasks in a separate table linked to the repository. Removing the catalog entry cascades to its tasks and derived data.
 
 ## Intended architecture through day 60

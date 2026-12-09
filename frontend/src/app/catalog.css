@@ -593,6 +593,16 @@
   padding: var(--s2);
   border-bottom: var(--border);
 }
+.knowledge-status {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s2);
+  font-size: var(--label);
+  color: var(--muted);
+}
+.knowledge-status button {
+  justify-self: start;
+}
 .conversation-list {
   display: grid;
   padding: var(--s1);
@@ -690,6 +700,37 @@
 .assistant-citations button {
   color: var(--accent);
   text-align: left;
+}
+.assistant-uncited {
+  color: var(--warning);
+  font-size: var(--label);
+}
+.assistant-sources {
+  margin-top: var(--s2);
+  border-top: var(--border);
+  padding-top: var(--s2);
+}
+.assistant-sources summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.assistant-sources article {
+  margin-top: var(--s2);
+  padding: var(--s2);
+  border: var(--border);
+  overflow: auto;
+}
+.assistant-sources article button {
+  color: var(--accent);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.assistant-sources pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--label) / 1.5 var(--mono);
 }
 .copy-answer {
   position: absolute;

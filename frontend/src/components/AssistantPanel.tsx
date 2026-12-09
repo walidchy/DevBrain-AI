@@ -33,12 +33,20 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   evidence: Evidence[];
+  sources?: Evidence[];
 };
 type Conversation = {
   id: string;
   title: string;
   model: string;
   messages: Message[];
+};
+type Knowledge = {
+  model: string;
+  dimensions: number;
+  totalChunks: number;
+  indexedChunks: number;
+  pendingChunks: number;
 };
 
 export default function AssistantPanel({
@@ -59,14 +67,24 @@ export default function AssistantPanel({
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [model, setModel] = useState("");
+  const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
   const [busy, setBusy] = useState(false);
+  const [indexing, setIndexing] = useState(false);
   const [error, setError] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
 
   async function load() {
     try {
-      setStatus(await api("/" + repo + "/assistant/status"));
-      setConversations(await api("/" + repo + "/assistant/conversations"));
+      const [provider, history, indexState] = await Promise.all([
+        api<{available:boolean;models:string[];selected:string;error?:string}>(
+          "/" + repo + "/assistant/status",
+        ),
+        api<Conversation[]>("/" + repo + "/assistant/conversations"),
+        api<Knowledge>("/" + repo + "/assistant/knowledge"),
+      ]);
+      setStatus(provider);
+      setConversations(history);
+      setKnowledge(indexState);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -114,6 +132,7 @@ export default function AssistantPanel({
           role: "assistant",
           content: answer.answer,
           evidence: answer.citations,
+          sources: answer.evidence,
         },
       ]);
       await load();
@@ -135,6 +154,24 @@ export default function AssistantPanel({
     }
   }
 
+  async function indexKnowledge() {
+    setIndexing(true);
+    setError("");
+    try {
+      setKnowledge(
+        await api<Knowledge & { indexedThisRun: number }>(
+          "/" + repo + "/assistant/index",
+          "POST",
+          {},
+        ),
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setIndexing(false);
+    }
+  }
+
   return (
     <section className="assistant-layout" aria-label="Repository assistant">
       <aside className="assistant-conversations">
@@ -142,6 +179,27 @@ export default function AssistantPanel({
           <button className="button primary" onClick={newConversation}>
             <Plus size={15} /> New conversation
           </button>
+          <div className="knowledge-status">
+            {knowledge ? (
+              <span>
+                Knowledge index · {knowledge.indexedChunks}/{knowledge.totalChunks} chunks
+                {knowledge.pendingChunks > 0 && ` · ${knowledge.pendingChunks} pending`}
+              </span>
+            ) : (
+              <span>Knowledge index status unavailable</span>
+            )}
+            <button
+              className="button"
+              onClick={() => void indexKnowledge()}
+              disabled={indexing || !knowledge?.pendingChunks}
+            >
+              {indexing
+                ? "Embedding batch…"
+                : knowledge?.indexedChunks
+                  ? "Continue indexing"
+                  : "Index knowledge"}
+            </button>
+          </div>
         </div>
         <div className="conversation-list">
           {conversations.map((item) => (
@@ -197,7 +255,10 @@ export default function AssistantPanel({
           {!messages.length && (
             <div className="assistant-empty">
               <h2>Ask about this repository</h2>
-              <p>Answers use verified indexed source ranges. Source text is never executed.</p>
+              <p>
+                Answers can cite indexed source ranges. Check each citation; retrieved
+                passages do not automatically support every generated claim.
+              </p>
               <button onClick={() => {
                 const input = document.querySelector<HTMLTextAreaElement>('textarea[name="question"]');
                 if (input) { input.value = "How does this repository handle authentication?"; input.focus(); }
@@ -214,13 +275,17 @@ export default function AssistantPanel({
                 <>
                   {message.evidence?.length > 0 && (
                     <div className="assistant-citations">
-                      <small>Verified citations</small>
+                      <strong>
+                        {message.sources
+                          ? "Sources named by the model (location only)"
+                          : "Stored references · citation provenance unavailable"}
+                      </strong>
                       {message.evidence.map((citation) => {
                         const file = files.find((item) => item.id === citation.fileId);
                         return (
                           <button
                             key={citation.id}
-                            disabled={!file}
+                            disabled={!file || file.hash !== citation.hash}
                             onClick={() => file && open(file, {
                               start_line: citation.startLine,
                               end_line: citation.endLine,
@@ -231,6 +296,33 @@ export default function AssistantPanel({
                         );
                       })}
                     </div>
+                  )}
+                  {!message.evidence?.length && (
+                    <p className="assistant-uncited" role="status">
+                      This answer did not cite any sources. Treat its claims as unverified.
+                    </p>
+                  )}
+                  {!!message.sources?.length && (
+                    <details className="assistant-sources">
+                      <summary>Retrieved evidence (not necessarily cited) · {message.sources.length}</summary>
+                      {message.sources.map((source) => {
+                        const file = files.find((item) => item.id === source.fileId);
+                        return (
+                          <article key={source.id}>
+                            <button
+                              disabled={!file || file.hash !== source.hash}
+                              onClick={() => file && open(file, {
+                                start_line: source.startLine,
+                                end_line: source.endLine,
+                              })}
+                            >
+                              [E{source.id}] {source.path} · L{source.startLine}–{source.endLine}
+                            </button>
+                            <pre>{source.preview}</pre>
+                          </article>
+                        );
+                      })}
+                    </details>
                   )}
                   <button
                     className="icon-button copy-answer"
