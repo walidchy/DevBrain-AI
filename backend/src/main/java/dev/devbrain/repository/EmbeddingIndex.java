@@ -16,7 +16,7 @@ import tools.jackson.databind.node.*;
 final class EmbeddingIndex {
   static final String MODEL = "qwen3-embedding:0.6b";
   static final int MAX_BATCH = 8;
-  static final int MAX_CHUNKS_PER_RUN = 96;
+  static final int MAX_CHUNKS_PER_RUN = 16;
   static final int MAX_SOURCE_BYTES_PER_RUN = 1_000_000;
   private static final String QUERY_INSTRUCTION =
       "Instruct: Retrieve source code passages that answer the user's software engineering question.\nQuery: ";

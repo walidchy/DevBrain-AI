@@ -25,4 +25,4 @@ The browser calls the same-origin Next.js API. Spring owns validation and record
 
 All line spans are inclusive and one-based. Search results are indexed evidence. Opening them verifies the current source version. Browser writes require the exact local origin.
 
-The assistant index endpoint processes at most 96 chunks and 1 MB of source text per request, in embedding batches of at most eight. It reads only the authorized catalog and never writes to the imported repository. Assistant evidence distinguishes retrieved passages from model-cited references; a citation ID is accepted only when present in the retrieved set. A valid file location does not establish that a claim is supported.
+The assistant index endpoint processes at most 16 chunks and 1 MB of source text per request, in embedding batches of at most eight. It reads only the authorized catalog and never writes to the imported repository. Assistant evidence distinguishes retrieved passages from model-cited references; a citation ID is accepted only when present in the retrieved set. A valid file location does not establish that a claim is supported.

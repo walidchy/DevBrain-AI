@@ -181,10 +181,13 @@ export default function AssistantPanel({
           </button>
           <div className="knowledge-status">
             {knowledge ? (
-              <span>
-                Knowledge index · {knowledge.indexedChunks}/{knowledge.totalChunks} chunks
-                {knowledge.pendingChunks > 0 && ` · ${knowledge.pendingChunks} pending`}
-              </span>
+              <>
+                <span>
+                  Knowledge index · {knowledge.indexedChunks}/{knowledge.totalChunks} chunks
+                  {knowledge.pendingChunks > 0 && ` · ${knowledge.pendingChunks} pending`}
+                </span>
+                <small>Each batch embeds up to 16 chunks locally.</small>
+              </>
             ) : (
               <span>Knowledge index status unavailable</span>
             )}

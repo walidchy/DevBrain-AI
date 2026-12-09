@@ -130,7 +130,7 @@ The repository assistant combines the existing lexical ranking with exact cosine
 
 The assistant returns retrieved passages separately from the evidence IDs the model explicitly cites. The server discards citation IDs not present in the retrieved set and does not synthesize missing citations. The UI warns when an answer is uncited and makes stale source locations unavailable. This validates citation identity and location metadata only; it does not prove semantic relevance or claim-level support. A model-generated response can still be incorrect.
 
-The browser exposes repository knowledge counts and a repeatable, bounded indexing action. API requests remain same-origin mediated with the existing session capability. Imported trees stay read-only. Semantic relevance metrics and answer faithfulness remain unverified until a labeled evaluation corpus is built.
+The browser exposes repository knowledge counts and a repeatable, bounded indexing action. Each request handles at most 16 chunks and 1 MB of source text to keep local model work within the API request budget. API requests remain same-origin mediated with the existing session capability. Imported trees stay read-only. Semantic relevance metrics and answer faithfulness remain unverified until a labeled evaluation corpus is built.
 
 The Quality view derives function length and parameter count from published syntax facts. The Documentation view joins last-index metadata and observed technology evidence into a locally editable Markdown draft. The Improvements view stores owner-authored tasks in a separate table linked to the repository. Removing the catalog entry cascades to its tasks and derived data.
 

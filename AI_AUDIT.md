@@ -12,7 +12,7 @@ The assistant retrieval path now consists of:
 6. Backend accepts only citation IDs explicitly present in the answer and retrieved evidence set. Missing citations are not fabricated.
 7. Retrieved passages and model-cited references are stored separately.
 
-The local assistant UI exposes index counts and a repeatable, bounded indexing action. Each request indexes up to 96 chunks and 1 MB of source text in embedding batches of at most eight. Exact cosine is computed in Java over repository-filtered JSONB vectors. No external provider or vector database extension is used.
+The local assistant UI exposes index counts and a repeatable, bounded indexing action. Each request indexes up to 16 chunks and 1 MB of source text in embedding batches of at most eight. Exact cosine is computed in Java over repository-filtered JSONB vectors. No external provider or vector database extension is used.
 
 ## Components
 
