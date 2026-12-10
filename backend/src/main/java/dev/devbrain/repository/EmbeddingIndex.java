@@ -315,18 +315,24 @@ final class EmbeddingIndex {
   static double cosine(List<Double> left, List<Double> right) {
     if (left.size() != right.size() || left.isEmpty())
       throw new IllegalArgumentException("Vector dimensions must match and be non-empty.");
-    double dot = 0, leftNorm = 0, rightNorm = 0;
+    double leftScale = 0, rightScale = 0;
     for (int i = 0; i < left.size(); i++) {
       double a = left.get(i), b = right.get(i);
       if (!Double.isFinite(a) || !Double.isFinite(b))
         throw new IllegalArgumentException("Vectors must contain finite values.");
-      dot += a * b;
-      leftNorm += a * a;
-      rightNorm += b * b;
+      leftScale = Math.max(leftScale, Math.abs(a));
+      rightScale = Math.max(rightScale, Math.abs(b));
     }
-    return leftNorm == 0 || rightNorm == 0
-        ? 0
-        : dot / Math.sqrt(leftNorm * rightNorm);
+    if (leftScale == 0 || rightScale == 0) return 0;
+
+    double dot = 0, leftNorm = 0, rightNorm = 0;
+    for (int i = 0; i < left.size(); i++) {
+      double a = left.get(i) / leftScale, b = right.get(i) / rightScale;
+      dot += a * b;
+      leftNorm = Math.hypot(leftNorm, a);
+      rightNorm = Math.hypot(rightNorm, b);
+    }
+    return dot / (leftNorm * rightNorm);
   }
 
   private List<List<Double>> embed(List<String> inputs) throws Exception {

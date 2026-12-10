@@ -26,10 +26,41 @@ final class AiRetrievalTest {
   }
 
   @Test
+  void cosineSimilarityRemainsFiniteForExtremeFiniteValues() {
+    assertEquals(
+        1,
+        EmbeddingIndex.cosine(
+            List.of(Double.MAX_VALUE, Double.MAX_VALUE),
+            List.of(Double.MAX_VALUE, Double.MAX_VALUE)),
+        1e-12);
+    assertEquals(
+        -1,
+        EmbeddingIndex.cosine(
+            List.of(-Double.MAX_VALUE, -Double.MAX_VALUE),
+            List.of(Double.MAX_VALUE, Double.MAX_VALUE)),
+        1e-12);
+    assertEquals(
+        1,
+        EmbeddingIndex.cosine(
+            List.of(Double.MIN_VALUE, Double.MIN_VALUE),
+            List.of(Double.MIN_VALUE, Double.MIN_VALUE)),
+        1e-12);
+  }
+
+  @Test
+  void cosineSimilarityTreatsZeroVectorsAsUnrelated() {
+    assertEquals(0, EmbeddingIndex.cosine(List.of(0.0, 0.0), List.of(1.0, 0.0)), 0);
+    assertEquals(0, EmbeddingIndex.cosine(List.of(0.0, 0.0), List.of(0.0, 0.0)), 0);
+  }
+
+  @Test
   void cosineRejectsMismatchedOrNonFiniteVectors() {
     assertThrows(
         IllegalArgumentException.class,
         () -> EmbeddingIndex.cosine(List.of(1.0), List.of(1.0, 0.0)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> EmbeddingIndex.cosine(List.of(), List.of()));
     assertThrows(
         IllegalArgumentException.class,
         () -> EmbeddingIndex.cosine(List.of(Double.NaN), List.of(1.0)));
