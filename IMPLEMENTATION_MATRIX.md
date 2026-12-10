@@ -16,15 +16,15 @@ The release is local-first. A feature is "Implemented and verified" only when it
 | Direct dependencies | Implemented and verified | Indexed file relationships and declaration links for supported Python and JS/TS imports. Graph layouts, cycles and other architecture layers remain open. |
 | API and database intelligence | Not implemented | Framework endpoint extraction and DB schema views remain open. |
 | Keyword and exact symbol search | Implemented and verified | PostgreSQL ranks repository-scoped text ranges. Symbol navigation filters by name. Actual query and citation measurements are in PROGRESS.md. |
-| Semantic/hybrid search, embeddings and vector storage | Not implemented | Workbench search uses the lexical baseline. |
+| Semantic/hybrid search, embeddings and vector storage | Implemented but partially verified | Local Ollama embeddings, repository-scoped JSONB vectors, exact cosine ranking and reciprocal-rank fusion are implemented. A local query returned lexical and semantic evidence. A labeled relevance set and latency/RAM measurements remain open. |
 | AI inference acceptance | Implemented but partially verified | Ollama 0.40.21 and qwen2.5-coder:1.5b (986 MB, Q4_K_M) are installed. Backend provider smoke generation passed; end-to-end browser/RAG acceptance remains under verification. |
-| RAG assistant and evaluation lab | Implemented but partially verified | Repository-scoped Ollama chat, evidence retrieval, citation validation and persisted conversations are implemented. Embeddings, vector search and measured evaluation remain open. |
+| RAG assistant and evaluation lab | Implemented but partially verified | Repository-scoped Ollama chat, hybrid evidence retrieval, citation validation and persisted conversations are implemented. Relevance and claim-level support are not measured; a repeatable labeled evaluation lab remains open. |
 | Two syntax-based quality rules | Implemented and verified | Function length and parameter-count review rules link to source. Complexity, duplication, hotspots and broader rules remain open. |
 | Defensive security findings | Not implemented | Application boundary verification is documented separately from project finding analysis. |
 | Markdown overview draft | Implemented and verified | Editable Markdown overview and export. API, schema, module narratives and other formats remain open. |
 | Improvement task basics | Implemented and verified | Scoped task creation, editing, statuses, priorities and removal. Tags, evidence links and finding conversion remain open. |
 | Git intelligence | Implemented but partially verified | Basic branch, revision and bounded first-parent log work. File history, diffs and hotspots remain. |
-| Learning and evaluation | Implemented but partially verified | The project has a code-based learning journal. Interactive learning and retrieval evaluation remain open. |
+| Learning and evaluation | Implemented but partially verified | The project has a code-based learning journal. Interactive learning and measured retrieval evaluation remain open. |
 | UI, accessibility and observability | Implemented but partially verified | Desktop/mobile shell and real readiness and indexing progress. Extended metrics, assistive-technology and broader device review remain open. |
 | Release acceptance | Implemented but partially verified | CI verifies the delivered local workbench. Full-product acceptance depends on the open journeys above. |
 

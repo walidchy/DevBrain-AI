@@ -21,7 +21,7 @@ The local assistant UI exposes index counts and a repeatable, bounded indexing a
 | Generative model | Ollama `qwen2.5-coder:1.5b`, 986 MB, Q4_K_M |
 | Inference engine | Ollama 0.40.21 |
 | Embedding model | Ollama `qwen3-embedding:0.6b`; local `/api/embed` smoke-tested at 1,024 dimensions |
-| Vector storage | Migration 007, repository/file-scoped JSONB vectors; runtime integration still requires an end-to-end live index check |
+| Vector storage | Migration 007, repository/file-scoped JSONB vectors; a real local hybrid query returned both lexical and semantic evidence |
 | Chunking | Existing 32-line lexical chunks with overlap behavior |
 | Retrieval | PostgreSQL lexical ranking plus exact local cosine and reciprocal-rank fusion |
 | Prompt orchestration | Direct Java string construction |
@@ -63,7 +63,7 @@ No GPU or VRAM measurement was recorded.
 - No prompt-injection fixture evaluation has been performed.
 - A model-cited ID is restricted to the retrieved ID set.
 - Citation identity and a current location do not prove that the passage supports the claim.
-- Exact cosine reads all current vectors for one repository into the backend process; performance has not been measured on a large catalog.
+- Exact cosine reads all current vectors for one repository into the backend process; performance has not been measured on a large catalog. The calculation rescales finite values to avoid overflow and underflow.
 
 ## Blocked work
 

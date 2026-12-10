@@ -4,7 +4,15 @@
 
 Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.
 
-A live Sentinel AI repository question (`How does Sentinel AI generate synthetic datasets?`) returned a generated answer with source evidence from authorized `README.md` ranges 29–60 and 1–32. Backend citation fallback now adds a verified `[E...]` evidence reference when the model omits a citation marker. This is an inference and citation integrity checkpoint, not a manufactured accuracy result or semantic retrieval evaluation. Embeddings and hybrid/vector retrieval remain outstanding.
+A live Sentinel AI repository question (`How does Sentinel AI generate synthetic datasets?`) returned a generated answer with source evidence from authorized `README.md` ranges 29–60 and 1–32. The model omitted citation markers, so the earlier fallback that added one was removed; uncited answers are labeled unverified. This is an inference and citation-integrity checkpoint, not an accuracy result. At that checkpoint, embeddings and hybrid/vector retrieval were still outstanding.
+
+## Hybrid retrieval checkpoint · December 10, 2026
+
+The assistant now indexes bounded source chunks with local Ollama `qwen3-embedding:0.6b` embeddings, stores repository/file/hash-scoped vectors in PostgreSQL JSONB, ranks them with exact cosine similarity, and fuses semantic and lexical rankings with reciprocal-rank fusion. Indexing and querying remain mediated by the authorized repository API; source trees stay read-only, and bounded evidence is sent only to the local Ollama runtime, not a remote provider.
+
+A real local hybrid query retrieved both keyword and semantic evidence. The model returned no citation marker, so the UI correctly labeled its answer unverified rather than inventing a citation. This confirms the local retrieval path, not relevance or answer quality. There is still no labeled query corpus or measured Recall@k/MRR, and latency and peak memory for a large embedding index have not been measured.
+
+The recent backend retrieval suite passed six tests, including finite-value cosine behavior at extreme magnitudes, zero vectors, dimension mismatch, and citation filtering. The earlier hybrid retrieval increment also passed the backend package/tests, frontend typecheck/build, and a Playwright run with 10 passed and 4 skipped. These checks do not replace the missing relevance evaluation.
 
 ## Source intelligence and workspace repair · December 6, 2026
 
