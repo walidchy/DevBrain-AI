@@ -4,23 +4,20 @@ DevBrain AI is a local engineering workbench. Register a Git working tree to exp
 
 ## Install on Windows 11
 
-Use a normal Windows account. Install Git, Node.js 22.12+ with npm (Node 24 LTS is a suitable choice), JDK 21 or 25 with `java` and `javac`, and native PostgreSQL 18 with its server and command-line tools. Add PostgreSQL's `bin` folder to your user PATH and reopen PowerShell. The launcher creates a separate cluster, so an existing PostgreSQL service can keep using port 5432. Setup requires internet access for build dependencies. The built application runs locally, including its fonts.
+Use a normal Windows account. Install Git, Node.js 22.12 or later with npm, JDK 21 or later, Python 3.13 and native PostgreSQL 18. Add the tools to PATH and reopen PowerShell. The launcher creates a separate PostgreSQL cluster. First-time setup downloads build dependencies. The core application runs locally without a model or API key.
 
 ```powershell
 git clone https://github.com/walidchy/DevBrain-AI.git
 cd DevBrain-AI
-node --version
-npm.cmd --version
-java -version
-javac -version
-Get-Command initdb.exe,pg_ctl.exe,psql.exe
+.\Setup-DevBrainAI.bat
+.\Start-DevBrainAI.bat
 ```
 
 If you already have this checkout, open PowerShell at its root and skip cloning. Use a trusted checkout of DevBrain AI. The launch and build commands belong to the platform itself.
 
-## Build
+## Rebuild manually
 
-If the launcher is already running, stop it before rebuilding. Windows locks the running jar. Start the launcher again after the build to apply pending catalog migrations.
+Setup verifies the required tools, builds and tests Spring, installs pinned npm dependencies and produces the web build. It refuses to build while this checkout's launcher holds the runtime lock. To rebuild individual components, stop the launcher and run the corresponding manual commands.
 
 ```powershell
 cd backend
@@ -83,7 +80,7 @@ Scanner defaults are 6,000 indexed files, 512 KiB per file and 64 MiB of candida
 
 - **Port in use** — inspect the owner with `Get-NetTCPConnection -LocalPort 3200,8180,55432 -State Listen`. Stop the other launcher gracefully or release the occupied port yourself. The launcher never terminates an unrelated listener.
 - **PowerShell blocks the script** — review the checkout and follow your machine's approved local script policy. The batch file honors that policy.
-- **Missing jar or BUILD_ID** — finish both builds above. Use a JDK with a compiler if Maven reports a release error.
+- **Missing jar or BUILD_ID** — run `Setup-DevBrainAI.bat` before starting. Use a JDK with a compiler if Maven reports a release error.
 - **Unclean shutdown** — a forced window close or reboot can interrupt cleanup. Inspect the printed cluster path and process ownership. For a confirmed leftover DevBrain cluster, run `pg_ctl status -D "<printed state path>\postgres"`, then `pg_ctl stop -m fast -D "<printed state path>\postgres"`. Keep the data directory intact. User-bound credentials must be opened by the Windows account that created them.
 
 ## Verify

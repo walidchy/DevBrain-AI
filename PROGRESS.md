@@ -1,5 +1,9 @@
 # Project progress
 
+## Local release setup · December 11, 2026
+
+`Setup-DevBrainAI.bat` checks the Windows tools, runs the backend verification, installs pinned web dependencies and builds the production app. A fresh checkout in a path containing spaces completed setup, including 23 JUnit tests. The setup command also refused to rebuild the active workspace checkout while its launcher held the lock.
+
 ## Workspace navigation repair · December 11, 2026
 
 The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
