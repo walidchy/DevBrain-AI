@@ -28,4 +28,24 @@ The release is local-first. A feature is "Implemented and verified" only when it
 | UI, accessibility and observability | Implemented but partially verified | Desktop/mobile shell and real readiness and indexing progress. Extended metrics, assistive-technology and broader device review remain open. |
 | Release acceptance | Implemented but partially verified | CI verifies the delivered local workbench. Full-product acceptance depends on the open journeys above. |
 
-See [PROGRESS.md](PROGRESS.md) for observed results and [ROADMAP.md](ROADMAP.md) for the order of remaining work.
+See [PROGRESS.md](../PROGRESS.md) for observed results and [ROADMAP.md](../ROADMAP.md) for the order of remaining work.
+
+## Open release findings
+
+- Assistant responses are blocking. Streaming, cancellation, conversation rename, pagination and richer source-safe formatting remain open. Retrieval does not expand through the symbol or dependency graph.
+- The assistant has a local provider only. Any future remote integration needs opt-in and provider address validation before sharing evidence. See [AI details](ai.md) and [security boundaries](security.md).
+- Repository metadata and analysis load independently. Review loading and stale-index states on slow disks. Keep the private-link recovery flow and the planned account model distinct.
+- Repeat acceptance with physical phones, assistive technology and cross-browser coverage. Check reduced motion, assistant reading order and keyboard citation navigation. Current browser and layout checks are recorded in [progress](../PROGRESS.md).
+- Keep range integrity, migration coverage and citation contracts under test. Bundled size, startup cost and large-catalog retrieval have separate measurement requirements.
+
+## Earlier audit evidence
+
+The December 6 reports predate the local release checks above. Browser installation, dedicated navigation, embeddings and removal of synthetic citations were verified in subsequent checkpoints. The historical findings and test observations are available at the last revision containing the reports.
+
+- [AI audit](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/AI_AUDIT.md)
+- [Technical audit](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/AUDIT_REPORT.md)
+- [Issue register](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/BUGS_AND_ISSUES.md)
+- [Design audit](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/DESIGN_AUDIT.md)
+- [Feature matrix](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/FEATURE_VERIFICATION.md)
+- [Improvement plan](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/IMPROVEMENT_ROADMAP.md)
+- [Security audit](https://github.com/walidchy/DevBrain-AI/blob/2b5ebb5e6a5137b9ada05bbff313398bb6b70a3b/SECURITY_AUDIT.md)

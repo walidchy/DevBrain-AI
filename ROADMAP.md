@@ -1,6 +1,6 @@
 # Sixty-day development roadmap
 
-Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Progress against the expanded release is tracked in the [implementation matrix](IMPLEMENTATION_MATRIX.md).
+Ten six-day learning milestones, with a usable release at each boundary. Days are work sessions, so the schedule can move with coursework. Progress against the expanded release is tracked in the [implementation matrix](docs/status.md).
 
 **Cadence for every milestone.** Day one studies the concepts using the previous release. Day two records the architecture decision, threat boundary, acceptance cases and expected cost on the laptop. Days three and four implement a narrow end-to-end feature. Day five runs automated tests and the manual journey. Day six updates the five project documents, traces the actual source with examples in LEARNING.md, completes the exercise and records evidence and limitations in PROGRESS.md. Create the milestone Git commit only after verification passes. Never push or edit an analyzed repository.
 

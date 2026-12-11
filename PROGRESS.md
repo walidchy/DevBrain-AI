@@ -48,7 +48,7 @@ The recent backend retrieval suite passed six tests, including finite-value cosi
 
 ## Source intelligence and workspace repair · December 6, 2026
 
-The workbench now accepts a local path from the repository selector's import action. The launcher opens the browser grant, and Spring issues a separate revocable eight-hour session. The repository explorer reads persisted Python and JS/TS syntax facts and links dependencies to their declarations. The [implementation matrix](IMPLEMENTATION_MATRIX.md) tracks the expanded release.
+The workbench now accepts a local path from the repository selector's import action. The launcher opens the browser grant, and Spring issues a separate revocable eight-hour session. The repository explorer reads persisted Python and JS/TS syntax facts and links dependencies to their declarations. The [implementation matrix](docs/status.md) tracks the expanded release.
 
 | Repository | Parsed / supported | Symbols | Imports | Unsupported | Limit skips | Syntax errors | First / unchanged analysis | Peak combined JVM and parser RSS |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -66,7 +66,7 @@ Ten of eleven keyword queries returned matches across LifeOS, AutoSphere and Sen
 
 The two syntax-based quality rules found 11 review candidates in LifeOS, 14 in AutoSphere and 9 in Sentinel AI. All matched the 60-line function limit. No function exceeded the parameter-count threshold in those published analysis documents. These findings identify items for review. The product has no defensive source finding engine yet.
 
-The workspace also supports editable Markdown overview export and repository-scoped improvement tasks. A disposable task, symbol and text query survived a batch-launcher restart. The temporary registration was removed afterwards and the fixture file remained on disk. See [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md) and the [implementation matrix](IMPLEMENTATION_MATRIX.md) for the verification boundaries.
+The workspace also supports editable Markdown overview export and repository-scoped improvement tasks. A disposable task, symbol and text query survived a batch-launcher restart. The temporary registration was removed afterwards and the fixture file remained on disk. See [SECURITY.md](docs/security.md), [TESTING.md](docs/development.md) and the [implementation matrix](docs/status.md) for the verification boundaries.
 
 ### Verification
 

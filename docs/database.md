@@ -14,4 +14,4 @@ The launcher provisions native PostgreSQL and runs numbered SQL migrations with 
 
 Embeddings are generated locally in bounded batches and stored as JSONB. Current retrieval checks the repository, file hash, lexical chunk version, model and vector dimensions before using a vector. Removing a catalog entry cascades to its vectors.
 
-On successful rescans, Spring publishes files and derived records in one transaction. A failed scan preserves the last published index. Changed files invalidate outdated rows, and removing a catalog entry cascades to its derived data. See [Architecture](ARCHITECTURE.md) for the ownership boundary and retrieval flow.
+On successful rescans, Spring publishes files and derived records in one transaction. A failed scan preserves the last published index. Changed files invalidate outdated rows, and removing a catalog entry cascades to its derived data. See [Architecture](../ARCHITECTURE.md) for the ownership boundary and retrieval flow.

@@ -131,6 +131,6 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for boundaries and decisions, [ROADMAP.m
 
 The **Search** tab opens scoped, hash-verified keyword matches. **Quality** reports long functions and broad signatures. **Documentation** generates an editable Markdown overview from the current catalog. **Improvements** stores repository-scoped tasks with statuses and priorities.
 
-See [SECURITY.md](SECURITY.md), [API.md](API.md), [DATABASE.md](DATABASE.md), [DEPLOYMENT.md](DEPLOYMENT.md), [TESTING.md](TESTING.md) and [AI.md](AI.md) for module-specific details. The [implementation matrix](IMPLEMENTATION_MATRIX.md) records outstanding release criteria.
+See [SECURITY.md](docs/security.md), [API.md](docs/api.md), [DATABASE.md](docs/database.md), [DEPLOYMENT.md](docs/windows.md), [TESTING.md](docs/development.md) and [AI.md](docs/ai.md) for module-specific details. The [implementation matrix](docs/status.md) records outstanding release criteria.
 
 The [design system](DESIGN_SYSTEM.md) describes the shared tokens and interaction patterns. The [design review](docs/design-review/README.md) includes paired browser captures, accessibility results and cold-load measurements.

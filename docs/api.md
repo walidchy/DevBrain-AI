@@ -1,6 +1,6 @@
 # Local API
 
-The browser calls the same-origin Next.js API. Spring owns validation and records. See [Architecture](ARCHITECTURE.md#versioned-local-api) for catalog and scan routes.
+The browser calls the same-origin Next.js API. Spring owns validation and records. See [Architecture](../ARCHITECTURE.md#versioned-local-api) for catalog and scan routes.
 
 | Browser path | Result |
 | --- | --- |
