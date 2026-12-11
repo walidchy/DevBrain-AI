@@ -1,5 +1,11 @@
 # Project progress
 
+## Repository and portfolio documentation · December 11, 2026
+
+The README now shows a 1440 × 900 production workspace capture from the disposable Orbit Ledger repository. Local Ollama embedded four chunks and answered a question about `report.ts`. The model omitted a citation marker. DevBrain kept the answer marked unverified and the retrieved file range opened in Explorer.
+
+Verification for the documentation release included 23 JUnit tests, eight Python tests, three Node parser tests, the Next.js production build and TypeScript check, and all 20 desktop/mobile Playwright cases. The Windows launcher provisioned all seven migrations in a fresh checkout and served the workspace, API and database on loopback. The test checkout's browser sign-in completed successfully.
+
 ## Local release setup · December 11, 2026
 
 `Setup-DevBrainAI.bat` checks the Windows tools, runs the backend verification, installs pinned web dependencies and builds the production app. A fresh checkout in a path containing spaces completed setup, including 23 JUnit tests. The setup command also refused to rebuild the active workspace checkout while its launcher held the lock.
