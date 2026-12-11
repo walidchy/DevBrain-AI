@@ -8,4 +8,6 @@ Conversations and messages are persisted in PostgreSQL by repository. The assist
 
 When a send fails, the draft stays in the composer for retry. Deleting saved messages requires a separate confirmation. If there are no matching passages, the API saves an insufficient-evidence reply and records `provider: "none"`.
 
+The chat selector lists locally installed models that advertise Ollama's completion capability. The backend checks capabilities before sending repository evidence, filters out remote model metadata and restricts the provider origin to loopback. The embedding model is checked separately for embedding support. [Ollama API schema](https://github.com/ollama/ollama/blob/main/docs/openapi.yaml)
+
 Semantic retrieval uses Ollama `qwen3-embedding:0.6b`, PostgreSQL JSONB vectors and exact cosine ranking in Java, fused with lexical ranks using reciprocal-rank fusion. This has been exercised in a local hybrid query, but relevance remains unmeasured: there is no labeled evaluation set, and latency/RAM have not been benchmarked. No synthetic answer or prewritten provider response is used; inference is recorded separately from retrieval and citation validation.

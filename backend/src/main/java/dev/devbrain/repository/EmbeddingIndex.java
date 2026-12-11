@@ -1,11 +1,9 @@
 package dev.devbrain.repository;
 
 import java.io.IOException;
-import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
 import java.util.*;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,17 +20,15 @@ final class EmbeddingIndex {
       "Instruct: Retrieve source code passages that answer the user's software engineering question.\nQuery: ";
   private final Catalog catalog;
   private final ObjectMapper json;
-  private final URI ollama;
-  private final HttpClient http =
-      HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+  private final LocalOllama ollama;
 
   EmbeddingIndex(
       Catalog catalog,
       ObjectMapper json,
-      @Value("${devbrain.ollama.url:http://127.0.0.1:11434}") String ollamaUrl) {
+      LocalOllama ollama) {
     this.catalog = catalog;
     this.json = json;
-    this.ollama = URI.create(ollamaUrl.strip());
+    this.ollama = ollama;
   }
 
   record Chunk(
@@ -338,12 +334,14 @@ final class EmbeddingIndex {
   private List<List<Double>> embed(List<String> inputs) throws Exception {
     if (inputs.isEmpty() || inputs.size() > MAX_BATCH)
       throw new IllegalArgumentException("Embedding batch size is outside the configured limit.");
+    if (!ollama.supports(MODEL, "embedding"))
+      throw Catalog.problem(HttpStatus.SERVICE_UNAVAILABLE, "Install the local " + MODEL + " embedding model.");
     ObjectNode payload = json.createObjectNode();
     payload.put("model", MODEL);
     payload.set("input", json.valueToTree(inputs));
     HttpResponse<String> response =
-        http.send(
-            HttpRequest.newBuilder(ollama.resolve("/api/embed"))
+        ollama.http.send(
+            HttpRequest.newBuilder(ollama.endpoint("/api/embed"))
                 .timeout(Duration.ofSeconds(120))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))

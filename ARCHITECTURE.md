@@ -136,6 +136,8 @@ The browser exposes repository knowledge counts and a repeatable, bounded indexi
 
 The Quality view derives function length and parameter count from published syntax facts. The Documentation view joins last-index metadata and observed technology evidence into a locally editable Markdown draft. The Improvements view stores owner-authored tasks in a separate table linked to the repository. Removing the catalog entry cascades to its tasks and derived data.
 
+The implemented assistant uses a shared `LocalOllama` HTTP client for model discovery and inference. Before sending source to the local service, chat and embedding requests verify the model's respective capabilities. Provider configuration accepts a loopback origin.
+
 ## Intended architecture through day 60
 
 ```mermaid

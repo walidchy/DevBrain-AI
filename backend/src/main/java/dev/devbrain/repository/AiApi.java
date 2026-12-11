@@ -1,11 +1,9 @@
 package dev.devbrain.repository;
 
-import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.regex.Pattern;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.*;
@@ -17,18 +15,16 @@ final class AiApi {
   private final Catalog catalog;
   private final ObjectMapper json;
   private final EmbeddingIndex embeddings;
-  private final URI base;
+  private final LocalOllama ollama;
   private final HttpClient http;
   private static final Pattern CITATION = Pattern.compile("\\[E(\\d+)\\]");
 
-  AiApi(Catalog catalog, ObjectMapper json, EmbeddingIndex embeddings, @Value("${devbrain.ollama.url:http://127.0.0.1:11434}") String url) {
+  AiApi(Catalog catalog, ObjectMapper json, EmbeddingIndex embeddings, LocalOllama ollama) {
     this.catalog = catalog;
     this.json = json;
     this.embeddings = embeddings;
-    this.base = URI.create(url.strip());
-    this.http = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(2))
-        .build();
+    this.ollama = ollama;
+    this.http = ollama.http;
   }
 
   static Set<String> citedEvidenceIds(String answer, Set<String> allowedIds) {
@@ -57,7 +53,7 @@ final class AiApi {
   Map<String, Object> status() {
     try {
       HttpResponse<String> response = http.send(
-          HttpRequest.newBuilder(base.resolve("/api/tags"))
+          HttpRequest.newBuilder(ollama.endpoint("/api/tags"))
               .timeout(Duration.ofSeconds(3))
               .GET().build(),
           HttpResponse.BodyHandlers.ofString());
@@ -65,9 +61,15 @@ final class AiApi {
         return Map.of("available", false, "models", List.of(), "error", "Ollama returned HTTP " + response.statusCode());
       JsonNode root = json.readTree(response.body());
       List<String> models = new ArrayList<>();
-      if (root.path("models").isArray())
-        for (JsonNode model : root.path("models"))
-          models.add(model.path("name").asText());
+      int inspected = 0;
+      if (root.path("models").isArray()) {
+        for (JsonNode model : root.path("models")) {
+          if (!LocalOllama.isLocal(model)) continue;
+          if (inspected++ >= 8) break;
+          String name = model.path("name").asString("");
+          if (ollama.supports(name, "completion")) models.add(name);
+        }
+      }
       return Map.of("available", true, "models", models, "selected",
           models.contains("qwen2.5-coder:1.5b") ? "qwen2.5-coder:1.5b" :
           models.isEmpty() ? "" : models.getFirst());
@@ -141,8 +143,11 @@ final class AiApi {
           .append("\n").append(item.preview()).append("\n");
     }
     ObjectNode payload = json.createObjectNode();
-    payload.put("model", request.model() == null || request.model().isBlank()
-        ? "qwen2.5-coder:1.5b" : request.model().strip());
+    String model = request.model() == null || request.model().isBlank()
+        ? "qwen2.5-coder:1.5b" : request.model().strip();
+    if (!ollama.supports(model, "completion"))
+      throw Catalog.problem(HttpStatus.BAD_REQUEST, "Select an installed local model that supports chat.");
+    payload.put("model", model);
     payload.put("stream", false);
     payload.set("options", json.createObjectNode().put("temperature", 0.2).put("num_ctx", 4096).put("num_predict", 512));
     ArrayNode messages = payload.putArray("messages");
@@ -155,7 +160,7 @@ final class AiApi {
             + "\n\nRetrieved source passages (retrieval alone does not prove a claim):\n" + context);
 
     HttpResponse<String> response = http.send(
-        HttpRequest.newBuilder(base.resolve("/api/chat"))
+        HttpRequest.newBuilder(ollama.endpoint("/api/chat"))
             .timeout(Duration.ofSeconds(90))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))

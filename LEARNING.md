@@ -134,6 +134,8 @@ Study [SyntaxParser.java](backend/src/main/java/dev/devbrain/repository/SyntaxPa
 
 ## Search, inspection and engineering tasks
 
+Compare the `completion` and `embedding` capabilities of the installed Ollama models. Follow `LocalOllama.supports` to see why chat presents only completion models and why the embedding request has a separate check. The JUnit fixture shows how the same capability filter handles a model with remote metadata.
+
 Read [TextSearchIndex.java](backend/src/main/java/dev/devbrain/repository/TextSearchIndex.java) and [SearchApi.java](backend/src/main/java/dev/devbrain/repository/SearchApi.java). Full-text search normalizes words into lexemes. A GIN index maps lexemes back to chunks. Search ranks matches and returns file hashes and line ranges. The result reaches the same read-only source viewer used by a symbol.
 
 **Exercise.** Put two search terms on either side of a 28-line boundary in a disposable file, refresh and query them together. Compare the results with terms placed farther apart. Explain how overlap helps and how a structural chunk could improve the boundary.

@@ -5,8 +5,42 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 final class AiRetrievalTest {
+  @Test
+  void providerOriginIsRestrictedToLocalHttp() {
+    assertEquals(
+        "http://127.0.0.1:11434", LocalOllama.loopback("http://localhost:11434").toString());
+    assertEquals("https://[::1]:11434", LocalOllama.loopback("https://[::1]:11434").toString());
+    for (String incompatible :
+        List.of(
+            "https://example.invalid",
+            "file:///tmp/ollama",
+            "http://127.0.0.1@elsewhere.invalid",
+            "http://127.0.0.1/proxy",
+            "http://127.0.0.1/?forward=true"))
+      assertThrows(IllegalArgumentException.class, () -> LocalOllama.loopback(incompatible));
+  }
+
+  @Test
+  void rejectsCloudAndEmbeddingOnlyModelsForCompletion() {
+    var mapper = JsonMapper.builder().build();
+    var localChat = mapper.readTree("{\"capabilities\":[\"completion\",\"vision\"]}");
+    var embedding = mapper.readTree("{\"capabilities\":[\"embedding\"]}");
+    var remote =
+        mapper.readTree(
+            """
+            {"remote_model":"cloud-example","remote_host":"https://example.invalid",
+             "capabilities":["completion","embedding"]}
+            """);
+    assertTrue(LocalOllama.supports(localChat, "completion"));
+    assertFalse(LocalOllama.supports(embedding, "completion"));
+    assertTrue(LocalOllama.supports(embedding, "embedding"));
+    assertFalse(LocalOllama.supports(remote, "completion"));
+    assertFalse(LocalOllama.supports(remote, "embedding"));
+  }
+
   @Test
   void citationsOnlyResolveEvidenceThatWasActuallyRetrieved() {
     assertEquals(
@@ -58,9 +92,7 @@ final class AiRetrievalTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> EmbeddingIndex.cosine(List.of(1.0), List.of(1.0, 0.0)));
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> EmbeddingIndex.cosine(List.of(), List.of()));
+    assertThrows(IllegalArgumentException.class, () -> EmbeddingIndex.cosine(List.of(), List.of()));
     assertThrows(
         IllegalArgumentException.class,
         () -> EmbeddingIndex.cosine(List.of(Double.NaN), List.of(1.0)));

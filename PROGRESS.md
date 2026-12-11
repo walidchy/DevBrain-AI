@@ -16,6 +16,10 @@ A failed send now leaves its draft in the composer for retry. Conversation contr
 
 In a live Edge journey using a disposable Python repository, Ollama embedded its one chunk in about 1.0 s and `qwen2.5-coder:1.5b` generated an answer in about 20.5 s including retrieval. The answer mentioned the correct fixture offset and supplied zero citation markers. The browser labeled the answer unverified and opened the retrieved evidence at line 1. The journey reopened and deleted the saved conversation and removed the fixture registration. This was one smoke run with a single expected definition.
 
+## Local model capability verification · December 11, 2026
+
+The model selector now checks Ollama's completion capability. In the local browser, only the chat model was offered, and Spring rejected a direct request to use the embedding model for chat. A second disposable-fixture run indexed one chunk in 2.9 s, generated a response in 9.9 s and opened the single model-supplied citation at the expected source line. The previous run on the same fixture omitted citation markers. All 23 JUnit cases passed, including rejection of non-loopback provider origins and cloud model metadata.
+
 ## Local AI assistant verification · December 8, 2026
 
 Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.
