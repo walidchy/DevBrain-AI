@@ -126,9 +126,9 @@ final class AiApi {
           UUID.randomUUID(), conversationId, "assistant", answer, "[]");
       catalog.db.update("UPDATE catalog.conversation SET updated_at=clock_timestamp() WHERE id=?", conversationId);
       return json.createObjectNode()
-          .put("answer", "I could not find enough indexed source evidence to answer that question. Reindex the repository or refine the question.")
+          .put("answer", answer)
           .put("model", request.model())
-          .put("provider", "ollama")
+          .put("provider", "none")
           .put("conversation_id", conversationId.toString())
           .set("citations", json.createArrayNode())
           .set("evidence", json.createArrayNode());
@@ -240,11 +240,15 @@ final class AiApi {
     if (lexical.isEmpty()) {
       catalog.db.query(
           """
-          SELECT c.file_id,c.path,c.language,c.hash,
+          SELECT c.file_id,c.path,f.language,c.hash,
                  CAST(c.symbol->>'start_line' AS integer),
                  CAST(c.symbol->>'end_line' AS integer)
-          FROM catalog.syntax_symbol c
-          WHERE c.repo_id=? AND lower(c.path) LIKE lower(?) LIMIT 8
+          FROM catalog.syntax_symbol c JOIN catalog.indexed_file f
+            ON f.id=c.file_id AND f.repo_id=c.repo_id AND f.hash=c.hash
+          WHERE c.repo_id=? AND c.contract=?
+            AND (position(lower(?) in lower(c.path))>0
+              OR position(lower(?) in lower(c.symbol->>'name'))>0)
+          ORDER BY c.path,c.symbol_id LIMIT 8
           """,
           r -> {
             UUID fileId = r.getObject(1, UUID.class);
@@ -263,7 +267,7 @@ final class AiApi {
                     "symbol/path",
                     preview));
           },
-          repo, "%" + question.strip().toLowerCase(Locale.ROOT).replace(' ', '%') + "%");
+          repo, SyntaxParser.VERSION, question.strip(), question.strip());
     }
     List<EmbeddingIndex.Hit> semantic = embeddings.search(repo, question, 8);
     Map<String, FusedEvidence> fused = new HashMap<>();

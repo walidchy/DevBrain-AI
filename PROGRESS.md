@@ -4,6 +4,12 @@
 
 The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
 
+## Assistant database and evidence fallback repair · December 11, 2026
+
+The assistant now returns a clear insufficient-evidence response for queries that have no matching passage. Integration testing found that the old fallback queried a nonexistent language column on the symbol view. The replacement joins the current indexed file for its language and checks both literal path and symbol names. A response with no evidence records the exchange in PostgreSQL and identifies its provider as `none`.
+
+All seven catalog migrations ran successfully against a fresh disposable PostgreSQL 18 cluster. The full-stack fixture checks the assistant's knowledge counts and retrieval fallback against real PostgreSQL. GitHub Actions applies the numbered migrations in order for this journey.
+
 ## Local AI assistant verification · December 8, 2026
 
 Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.

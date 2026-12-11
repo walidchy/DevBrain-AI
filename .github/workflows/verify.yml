@@ -51,11 +51,9 @@ jobs:
       - name: Exercise the full stack
         working-directory: frontend
         run: |
-          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/001_repository_catalog.sql
-          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/002_structure_evidence.sql
-          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/003_syntax.sql
-          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/004_search.sql
-          PGPASSWORD=ephemeral-ci-only psql -X -w -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f ../scripts/database/migrations/005_improvements.sql
+          for migration in ../scripts/database/migrations/[0-9][0-9][0-9]_*.sql; do
+            PGPASSWORD=ephemeral-ci-only psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f "$migration"
+          done
           export DEVBRAIN_ANALYZER_DIR="$GITHUB_WORKSPACE/analyzer" DEVBRAIN_PYTHON="$(command -v python)" DEVBRAIN_NODE="$(command -v node)"
           export DEVBRAIN_TEST_TOKEN="$(openssl rand -hex 32)"
           DEVBRAIN_ACCESS_TOKEN="$DEVBRAIN_TEST_TOKEN" SPRING_DATASOURCE_USERNAME=devbrain_ci DEVBRAIN_DB_PASSWORD=ephemeral-ci-only java -Xmx256m -jar ../backend/target/devbrain-api-0.1.0.jar > "$RUNNER_TEMP/devbrain-api.log" 2>&1 &

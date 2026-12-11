@@ -166,6 +166,40 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       ).status(),
     ).toBe(403);
     const tree = await (await session.get(url + "/tree")).json();
+    const assistant = url + "/assistant";
+    const knowledge = await session.get(assistant + "/knowledge");
+    expect(knowledge.status()).toBe(200);
+    const coverage = await knowledge.json();
+    expect(coverage.totalChunks).toBeGreaterThan(0);
+    expect(coverage).toMatchObject({
+      indexedChunks: 0,
+      pendingChunks: coverage.totalChunks,
+    });
+    const unanswered = await session.post(assistant, {
+      headers,
+      data: { question: "quuxicornzzzz", model: "qwen2.5-coder:1.5b" },
+    });
+    expect(unanswered.status()).toBe(200);
+    const abstention = await unanswered.json();
+    expect(abstention).toMatchObject({
+      provider: "none",
+      evidence: [],
+      citations: [],
+    });
+    const conversations = await session.get(assistant + "/conversations");
+    expect(conversations.status()).toBe(200);
+    expect(await conversations.json()).toEqual([
+      expect.objectContaining({
+        id: abstention.conversation_id,
+        messages: [
+          expect.objectContaining({ role: "user", content: "quuxicornzzzz" }),
+          expect.objectContaining({
+            role: "assistant",
+            content: abstention.answer,
+          }),
+        ],
+      }),
+    ]);
     expect(tree.map((f: { path: string }) => f.path)).not.toEqual(
       expect.arrayContaining([".env"]),
     );
