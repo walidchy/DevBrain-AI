@@ -25,6 +25,8 @@ The application has a shared rail and command bar. Workspace-level destinations 
 
 Workspace destinations use page routes for the breadcrumb and active navigation state. The shell redirects older dashboard-section bookmarks to their corresponding pages. Navigation from the mobile drawer closes it when the user follows the link in the same tab.
 
+The Overview and repository selector send local import requests to the Repositories page. That page owns the form and focuses the directory input after the dialog opens.
+
 ## Controls, forms and data
 
 - Use one primary command per task area. A text link navigates. A button changes state or submits a command.

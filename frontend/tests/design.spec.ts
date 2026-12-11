@@ -114,3 +114,30 @@ test("legacy workspace links and keyboard navigation open dedicated pages", asyn
   await page.goto("/dashboard#health");
   await expect(page).toHaveURL(/\/dashboard\/health$/);
 });
+
+test("overview import opens the form on the repository page", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/repositories", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/dashboard");
+  await page
+    .getByRole("button", { name: "Import repository", exact: true })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/dashboard\/repositories$/);
+  const form = page.getByRole("dialog", { name: "Import repository" });
+  await expect(form.getByLabel("Local Git directory")).toBeFocused();
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(result.violations.map((item) => item.id)).toEqual([]);
+  }
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "No repositories connected" }),
+  ).toBeVisible();
+});

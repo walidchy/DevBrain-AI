@@ -100,7 +100,7 @@ The shared layout keeps navigation available while changing repository routes. O
 
 Theme and rail preferences can live in browser storage. The launcher key is exchanged for an HttpOnly, SameSite=Strict API cookie. The account lock endpoint expires it after a same-origin check. React renders file tokens as text. Next.js restricts frame ancestors, connections, base URLs, forms, fonts, images, objects and workers. Adding a script nonce policy requires separate hydration and caching verification. Self-hosted fonts and a local WebP product capture avoid third-party asset requests.
 
-The shared dashboard layout serves Overview, Repositories, Runtime health and repository detail routes. The browser shell maps the older `/dashboard#repositories` and `/dashboard#health` bookmarks to the dedicated routes. Launcher sign-in fragments continue through the session exchange.
+The shared dashboard layout serves Overview, Repositories, Runtime health and repository detail routes. The browser shell maps the older `/dashboard#repositories` and `/dashboard#health` bookmarks to the dedicated routes. The Repositories page mounts the import form using a pending path held in workspace context. Launcher sign-in fragments continue through the session exchange.
 
 ## Syntax indexing and dependency evidence
 

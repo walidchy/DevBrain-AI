@@ -112,6 +112,8 @@ Further reading covers Git ignore precedence, repository layout and handle-relat
 
 Open `/dashboard#repositories` in a fresh tab and compare the resulting URL, breadcrumb and sidebar label with a click on **Repositories**. Trace how the same pathname drives both labels in [WorkspaceShell.tsx](frontend/src/components/WorkspaceShell.tsx).
 
+Trace **Import repository** from the Overview to the Repositories page. The workspace context carries the pending folder path through navigation. The destination owns the form fields, so the form mounts once and preserves the name you type.
+
 ## Milestone 3 · How a definition gets its line range
 
 Read [python_symbols.py](analyzer/python_symbols.py) alongside its [CLI tests](analyzer/tests/test_python_symbols.py). Look at the test containing `Café.read`. Its decorator is on line 2, the `async def` starts on line 3 and the body ends on line 6. Python's AST supplies the start and end. The walker carries the enclosing name down through child nodes to produce `Café.read.inner`. A relative import records its dots and alias so a future resolver can decide which module it refers to.

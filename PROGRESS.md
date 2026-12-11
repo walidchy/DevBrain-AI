@@ -4,6 +4,8 @@
 
 The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
 
+The Linux mobile journey exposed an import timing issue. A dialog briefly opened on the Overview before the Repositories route replaced it, which could clear the name entered during the transition. The dedicated page now owns the dialog, and the integration test verifies the registered name and keyboard focus on the folder input. All 20 Playwright cases passed in Edge desktop and mobile emulation with the live stack. The import dialog also passed four axe checks across both themes and device profiles.
+
 ## Assistant database and evidence fallback repair · December 11, 2026
 
 The assistant now returns a clear insufficient-evidence response for queries that have no matching passage. Integration testing found that the old fallback queried a nonexistent language column on the symbol view. The replacement joins the current indexed file for its language and checks both literal path and symbol names. A response with no evidence records the exchange in PostgreSQL and identifies its provider as `none`.

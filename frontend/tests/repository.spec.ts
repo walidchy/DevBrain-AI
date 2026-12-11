@@ -127,8 +127,9 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       page.getByText("No registered repositories match."),
     ).toBeVisible();
     await page.getByRole("button", { name: "Import local repository" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/repositories$/);
+    await expect(page.getByLabel("Local Git directory")).toBeFocused();
     await expect(page.getByLabel("Local Git directory")).toHaveValue(root);
-    await page.getByLabel("Local Git directory").fill(root);
     await page.getByLabel(/^Name/).fill("Orbit Ledger");
     await page
       .getByLabel(/^Description/)
@@ -136,6 +137,9 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await page.getByRole("button", { name: "Authorize and scan" }).click();
     await expect(page).toHaveURL(/repositories\/[a-f0-9-]+$/);
     repo = page.url().split("/").at(-1)!;
+    await expect(
+      page.getByRole("heading", { name: "Orbit Ledger", exact: true }),
+    ).toBeVisible();
     const session = page.context().request,
       url = "/api/v1/repositories/" + repo;
     await expect(

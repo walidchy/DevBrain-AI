@@ -69,7 +69,7 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 
 Use **Repositories** in the workspace navigation to open the repository list and import form, or **Runtime health** to check the local services. Old workspace bookmarks using `#repositories` or `#health` open the corresponding page. Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3200/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
 
-In **Assistant**, a failed send keeps your question in the composer so you can retry. Deleting a saved conversation opens a confirmation before it removes messages.
+**Import repository** on the Overview page and **Import local repository** in the selector both open the form on the Repositories page. Its directory input receives keyboard focus. In **Assistant**, a failed send keeps your question in the composer so you can retry. Deleting a saved conversation opens a confirmation before it removes messages.
 
 ### Configuration and development
 

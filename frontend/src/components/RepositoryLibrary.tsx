@@ -1,12 +1,16 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Plus } from "lucide-react";
 import { api, type Repository } from "@/lib/catalog";
 import { useWorkspace } from "./WorkspaceData";
 import { Dialog } from "./Dialog";
 import CatalogTable from "./CatalogTable";
 export default function RepositoryLibrary() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const onRepositoryPage = pathname === "/dashboard/repositories";
   const { items, locked, error, unlock, refresh, importPath, requestImport } =
       useWorkspace(),
     [busy, wait] = useState(false),
@@ -47,6 +51,7 @@ export default function RepositoryLibrary() {
             onClick={() => {
               fail("");
               requestImport("");
+              if (!onRepositoryPage) router.push("/dashboard/repositories");
             }}
           >
             <Plus />
@@ -102,7 +107,9 @@ export default function RepositoryLibrary() {
                 type="button"
                 className="icon-button"
                 title={showKey ? "Hide workspace key" : "Show workspace key"}
-                aria-label={showKey ? "Hide workspace key" : "Show workspace key"}
+                aria-label={
+                  showKey ? "Hide workspace key" : "Show workspace key"
+                }
                 onClick={() => reveal((value) => !value)}
               >
                 {showKey ? <EyeOff /> : <Eye />}
@@ -135,7 +142,7 @@ export default function RepositoryLibrary() {
           />
         )
       )}
-      {items && importPath !== null && (
+      {onRepositoryPage && items && importPath !== null && (
         <Dialog title="Import repository" onClose={close}>
           <form
             className="import-form"
@@ -146,7 +153,7 @@ export default function RepositoryLibrary() {
             <label>
               Local Git directory
               <input
-                autoFocus
+                data-dialog-initial-focus
                 name="path"
                 defaultValue={importPath}
                 required
