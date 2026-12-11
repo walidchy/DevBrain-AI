@@ -34,7 +34,9 @@ export default function RepositoryLibrary() {
     fail("");
     try {
       const r = await api<Repository>("", "POST", values);
-      location.assign("/dashboard/repositories/" + r.id);
+      requestImport(null);
+      mark(false);
+      router.push("/dashboard/repositories/" + r.id);
     } catch (e) {
       fail((e as Error).message);
     } finally {

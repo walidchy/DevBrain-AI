@@ -36,7 +36,9 @@ test("command palette restores focus and the locked workspace stays usable", asy
   const dialog = page.getByRole("dialog", { name: "Search workspace" });
   await expect(dialog).toBeVisible();
   const field = dialog.getByRole("textbox");
-  await field.fill("nonesuch");
+  await expect(field).toBeFocused();
+  await page.keyboard.type("nonesuch");
+  await expect(field).toHaveValue("nonesuch");
   await expect(dialog).toContainText("No matching destinations");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -47,6 +49,16 @@ test("command palette restores focus and the locked workspace stays usable", asy
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(result.violations.map((v) => v.id)).toEqual([]);
+  const account = page.getByRole("button", { name: "Local account" });
+  await account.click();
+  const accountDialog = page.getByRole("dialog", { name: "Local account" });
+  const key = accountDialog.getByLabel("Workspace access key");
+  await expect(key).toBeFocused();
+  await key.fill("disposable-test-key");
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
+  await account.click();
+  await expect(key).toHaveValue("");
 });
 
 test("repository error states expose recovery actions without server diagnostics", async ({

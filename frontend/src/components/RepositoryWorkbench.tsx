@@ -353,7 +353,7 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
                     <div className="hero-actions">
                       <button
                         className="button"
-                        autoFocus
+                        data-dialog-initial-focus
                         onClick={() => confirm(false)}
                       >
                         Keep repository

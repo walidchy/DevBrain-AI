@@ -228,7 +228,10 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         <Dialog
           title={panel}
           drawer={panel === "Navigation" || panel === "Notifications"}
-          onClose={() => open(null)}
+          onClose={() => {
+            setUnlockKey("");
+            open(null);
+          }}
         >
           {panel === "Navigation" ? (
             <div className="mobile-links">{nav}</div>
@@ -295,7 +298,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
                       onChange={(event) => setUnlockKey(event.target.value)}
                       autoComplete="off"
                       required
-                      autoFocus
+                      data-dialog-initial-focus
                     />
                   </label>
                   <button className="button primary" disabled={!unlockKey}>
@@ -350,7 +353,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
               >
                 <Search />
                 <input
-                  autoFocus
+                  data-dialog-initial-focus
                   value={query}
                   onChange={(e) => search(e.target.value)}
                   aria-label={

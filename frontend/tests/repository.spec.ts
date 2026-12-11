@@ -22,7 +22,7 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     process.env.DEVBRAIN_LIVE !== "1",
     "Needs the running authenticated catalog.",
   );
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const token =
     process.env.DEVBRAIN_TEST_TOKEN ||
     new URL(
@@ -122,7 +122,9 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     if (info.project.name === "mobile")
       await page.getByRole("button", { name: "Open navigation" }).click();
     await page.getByRole("button", { name: "Select repository" }).click();
-    await page.getByLabel("Search registered repositories").fill(root);
+    const repositorySearch = page.getByLabel("Search registered repositories");
+    await expect(repositorySearch).toBeFocused();
+    await repositorySearch.fill(root);
     await expect(
       page.getByText("No registered repositories match."),
     ).toBeVisible();
@@ -134,9 +136,19 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await page
       .getByLabel(/^Description/)
       .fill("A typed telemetry library for field instruments.");
-    await page.getByRole("button", { name: "Authorize and scan" }).click();
-    await expect(page).toHaveURL(/repositories\/[a-f0-9-]+$/);
-    repo = page.url().split("/").at(-1)!;
+    const [registration] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.url() === base + "/api/v1/repositories" &&
+          response.request().method() === "POST",
+      ),
+      page.getByRole("button", { name: "Authorize and scan" }).click(),
+    ]);
+    expect(registration.status()).toBe(201);
+    repo = (await registration.json()).id;
+    await expect(page).toHaveURL(base + "/dashboard/repositories/" + repo, {
+      timeout: 20000,
+    });
     await expect(
       page.getByRole("heading", { name: "Orbit Ledger", exact: true }),
     ).toBeVisible();
@@ -457,7 +469,9 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
       const { id } = await started.json();
       const statusUrl = url + "/scans/" + id;
       await expect
-        .poll(async () => (await (await session.get(statusUrl)).json()).state)
+        .poll(async () => (await (await session.get(statusUrl)).json()).state, {
+          timeout: 30000,
+        })
         .toBe(state);
       return await (await session.get(statusUrl)).json();
     }

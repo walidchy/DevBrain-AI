@@ -20,12 +20,16 @@ export function Dialog({
     const el = ref.current!,
       previous = document.activeElement as HTMLElement | null;
     el.showModal();
-    el.querySelector<HTMLElement>("[data-dialog-initial-focus]")?.focus();
     return () => {
       el.close();
       if (previous?.isConnected) previous.focus();
     };
   }, []);
+  useEffect(() => {
+    ref.current
+      ?.querySelector<HTMLElement>("[data-dialog-initial-focus]")
+      ?.focus();
+  }, [title]);
   return (
     <dialog
       ref={ref}

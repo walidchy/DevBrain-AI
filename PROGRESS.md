@@ -4,6 +4,10 @@
 
 `Setup-DevBrainAI.bat` checks the Windows tools, runs the backend verification, installs pinned web dependencies and builds the production app. A fresh checkout in a path containing spaces completed setup, including 23 JUnit tests. The setup command also refused to rebuild the active workspace checkout while its launcher held the lock.
 
+The fresh checkout provisioned its own PostgreSQL cluster. The web, API and database listeners were observed on IPv4 loopback, and a browser unlocked the empty workspace through the private launcher link. On the busy Windows host, first import and rescan could take longer than five seconds. The regression test now captures the created repository ID from its server response and waits separately for navigation and scan completion.
+
+Ctrl+K now focuses the search field, including when the mobile drawer hands off to the repository selector. Escape returns focus to the opener. Closing the account dialog clears its unsent access-key draft. A successful import opens its repository through app navigation. The production build, typecheck and all 20 desktop/mobile Playwright cases passed, along with 16 command-palette layout checks and four axe checks across light and dark modes.
+
 ## Workspace navigation repair · December 11, 2026
 
 The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
