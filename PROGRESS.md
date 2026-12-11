@@ -10,6 +10,12 @@ The assistant now returns a clear insufficient-evidence response for queries tha
 
 All seven catalog migrations ran successfully against a fresh disposable PostgreSQL 18 cluster. The full-stack fixture checks the assistant's knowledge counts and retrieval fallback against real PostgreSQL. GitHub Actions applies the numbered migrations in order for this journey.
 
+## Assistant controls and local browser verification · December 11, 2026
+
+A failed send now leaves its draft in the composer for retry. Conversation controls pause during sends and deletions. The deletion confirmation focuses **Keep conversation**, and Escape restores focus to the trigger. The knowledge action shows when the existing index is up to date.
+
+In a live Edge journey using a disposable Python repository, Ollama embedded its one chunk in about 1.0 s and `qwen2.5-coder:1.5b` generated an answer in about 20.5 s including retrieval. The answer mentioned the correct fixture offset and supplied zero citation markers. The browser labeled the answer unverified and opened the retrieved evidence at line 1. The journey reopened and deleted the saved conversation and removed the fixture registration. This was one smoke run with a single expected definition.
+
 ## Local AI assistant verification · December 8, 2026
 
 Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.

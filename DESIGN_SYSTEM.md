@@ -39,6 +39,8 @@ Workspace destinations use page routes for the breadcrumb and active navigation 
 
 Search and quality results use compact actionable rows with path, language or line evidence. Quality findings carry their measured counts. Documentation drafts use a text area and an explicit file download. Improvement tasks use the shared editor dialog with separate deletion review. On narrow widths repository navigation wraps to keep every implemented view reachable.
 
+The assistant composer keeps the draft after a failed send. Conversation switching pauses while a send or deletion is in progress. A delete confirmation focuses the safe action with `data-dialog-initial-focus`, and Escape restores focus to its trigger.
+
 ## Future interaction contracts
 
 **Dependency graph.** Enter with a repository, revision and bounded subgraph. Provide pan, zoom, fit, search, filters and fullscreen through labeled controls. Selecting a node highlights its immediate incoming and outgoing edges and opens file evidence in a details panel. Differentiate file, symbol and unresolved external nodes by shape and text. Label edge direction and relation. Add a minimap only when the visible subgraph occupies a small fraction of the canvas. Provide a keyboard-accessible relationships list. No graph analysis is shipped in this release.

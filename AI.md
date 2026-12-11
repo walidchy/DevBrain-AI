@@ -6,4 +6,6 @@ The first verified local model is `qwen2.5-coder:1.5b`, GGUF Q4_K_M, 986 MB, wit
 
 Conversations and messages are persisted in PostgreSQL by repository. The assistant UI provides provider/model status, new, delete and saved-conversation actions, a source-citation panel, copy support and verified citation navigation. Search remains available independently of provider availability.
 
+When a send fails, the draft stays in the composer for retry. Deleting saved messages requires a separate confirmation. If there are no matching passages, the API saves an insufficient-evidence reply and records `provider: "none"`.
+
 Semantic retrieval uses Ollama `qwen3-embedding:0.6b`, PostgreSQL JSONB vectors and exact cosine ranking in Java, fused with lexical ranks using reciprocal-rank fusion. This has been exercised in a local hybrid query, but relevance remains unmeasured: there is no labeled evaluation set, and latency/RAM have not been benchmarked. No synthetic answer or prewritten provider response is used; inference is recorded separately from retrieval and citation validation.
