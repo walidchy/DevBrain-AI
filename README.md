@@ -53,6 +53,14 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 
 ### Import and explore
 
+To try DevBrain with fictional data first, run the sample command from the checkout. It prints a fresh temporary Git directory each time. Enter that path under **Import repository** and use `Orbit Ledger` as the display name.
+
+```powershell
+.\scripts\New-DevBrainSample.ps1
+```
+
+After the scan completes, search for `calibrate` in Explorer or open `report.ts` in Dependencies. The sample uses local files and requires no model, package installation, or network request.
+
 1. The launcher opens your browser. To sign in again, open the private URL in `workspace-link.txt` under the state directory printed by the launcher. Opening that URL exchanges the fragment for a browser session and removes the fragment from the address bar. The link rotates on each launch. Keep it private.
 2. On **Workspace overview**, choose **Import repository** above the repository table. Enter the absolute path of a local Git working tree, an optional name and a description. **Authorize and scan** grants read access to that directory and queues its first index.
 3. **Overview** shows file counts, source lines, language distribution by file count, manifests, technology evidence and first-parent commits. **Explorer** supports directory expansion, filename search, language filters, adjustable tree width and line-numbered previews. Copy code copies the complete verified file.

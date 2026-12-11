@@ -10,10 +10,20 @@ export default function Guide() {
         <section>
           <h2>Start and unlock</h2>
           <p>
-            Build the web and Java applications using README.md in your
-            checkout, then run <code>Start-DevBrainAI.bat</code>. The launcher
+            Run <code>Setup-DevBrainAI.bat</code> from your checkout to build
+            the app, then run <code>Start-DevBrainAI.bat</code>. The launcher
             prints the location of your private sign-in link. Open that link in
             your browser to unlock the catalog.
+          </p>
+        </section>
+        <section id="sample">
+          <h2>Try a sample repository</h2>
+          <p>
+            Run <code>{".\\scripts\\New-DevBrainSample.ps1"}</code> in
+            PowerShell from the DevBrain checkout. It prints the path of a small
+            Git working tree with fictional readings. Import that path and look
+            for <code>calibrate</code> in Explorer or open{" "}
+            <code>report.ts</code> in Dependencies.
           </p>
         </section>
         <section>

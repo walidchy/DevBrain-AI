@@ -8,6 +8,8 @@ The fresh checkout provisioned its own PostgreSQL cluster. The web, API and data
 
 Ctrl+K now focuses the search field, including when the mobile drawer hands off to the repository selector. Escape returns focus to the opener. Closing the account dialog clears its unsent access-key draft. A successful import opens its repository through app navigation. The production build, typecheck and all 20 desktop/mobile Playwright cases passed, along with 16 command-palette layout checks and four axe checks across light and dark modes.
 
+The Windows sample command creates a disposable Orbit Ledger checkout. Edge imported it through the workspace, opened the Python definition and TypeScript dependency evidence, and confirmed that catalog removal preserved the source file. The sample guide passed 16 layout checks and four axe checks across both themes.
+
 ## Workspace navigation repair · December 11, 2026
 
 The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
