@@ -27,7 +27,7 @@ Ten six-day learning milestones, with a usable release at each boundary. Days ar
 
 ### Product design checkpoint · Foundation and repository surfaces
 
-The product-quality checkpoint applies to the foundation and every available repository view. The repository-intelligence implementation was already present when the redesign began. Its separate design commit covers the public demo, shared workspace shell, catalog, explorer, keyboard commands and recovery states. Compare the real browser captures and reproduce the layout checks in the [design review](docs/design-review/README.md). Future functional milestones inherit the [design system](DESIGN_SYSTEM.md) and its acceptance criteria.
+The product-quality checkpoint applies to the foundation and every available repository view. The repository-intelligence implementation was already present when the redesign began. Its separate design commit covers the public demo, shared workspace shell, catalog, explorer, keyboard commands and recovery states. Compare the real browser captures and reproduce the layout checks in the [design review](docs/product-design.md). Future functional milestones inherit the [design system](DESIGN_SYSTEM.md) and its acceptance criteria.
 
 The workspace navigation links directly to the repository catalog and runtime health pages, including from the mobile drawer and command palette.
 

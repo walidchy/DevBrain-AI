@@ -78,9 +78,7 @@ The workspace also supports editable Markdown overview export and repository-sco
 
 Windows production builds and TypeScript checks passed. The local suite passed 15 JUnit cases, 8 Python analyzer cases, 3 TypeScript analyzer cases and 14 Playwright cases across Edge desktop and mobile emulation. The focused symbol check covered 16 viewport/theme combinations and four axe runs. The disposable browser fixture verified source text remains inert, stale citations are withheld, parser failures remove current facts, corrected files recover, task edits persist, and catalog removal leaves the working tree intact. The dependency review opened a verified resolved declaration in all three authorized catalogs. npm audit returned zero known vulnerabilities at the time of verification.
 
-The earlier [explorer capture](docs/design-review/after/explorer-1440.png) shows the file-focused baseline. The current [desktop dark](docs/screenshots/syntax-dark-1440.png), [desktop light](docs/screenshots/syntax-light-1440.png), [mobile dark](docs/screenshots/syntax-dark-375.png) and [mobile light](docs/screenshots/syntax-light-375.png) captures show a verified symbol range in the same disposable Orbit Ledger project.
-
-Additional fixture captures show the [dependency view](docs/screenshots/dependency-evidence.png), [text search](docs/screenshots/source-search.png) and [quality evidence](docs/screenshots/quality-evidence.png).
+The historical Orbit Ledger captures show symbol ranges in both themes on desktop and mobile, plus dependency, search and quality evidence. [Browse the archived screenshots](https://github.com/walidchy/DevBrain-AI/tree/5ac444904898d45ce69244bb8b962920696916be/docs/screenshots).
 
 ## Earlier release status · December 6, 2026
 
@@ -153,4 +151,4 @@ The public homepage now demonstrates a real fixture scan. The private workspace 
 | Dependencies and security | npm audit returned zero known vulnerabilities. Browser tests verified cross-origin rejection, cookie flags, authorization and text-only source rendering |
 | Performance | Homepage JavaScript fell by 1,967 B. Locked workspace JavaScript grew by 3,955 B. Both made fewer requests. Sampled median load times increased by 24 ms and 45 ms, respectively |
 
-Follow the [paired screenshots, measurements and file inventory](docs/design-review/README.md) and the [keyboard-command exercise](LEARNING.md#product-design-checkpoint--trace-one-keyboard-command). Testing used Edge with emulated phone dimensions. Physical-device, assistive-technology and cross-browser reviews remain open. Dependency graphs, semantic retrieval and the code assistant remain planned.
+Follow the [design checkpoint and measurements](docs/product-design.md) and the [keyboard-command exercise](LEARNING.md#product-design-checkpoint--trace-one-keyboard-command). Testing used Edge with emulated phone dimensions. Physical-device, assistive-technology and cross-browser reviews remain open. Dependency graphs, semantic retrieval and the code assistant remain planned.
