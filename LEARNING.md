@@ -110,6 +110,8 @@ Further reading covers Git ignore precedence, repository layout and handle-relat
 
 **Exercise.** Write down which parts of a locked workspace you expect to keep working when PostgreSQL is offline. Use the existing health and recovery tests to check each prediction. Explain why a public fixture demo can remain usable while the catalog is unavailable.
 
+Open `/dashboard#repositories` in a fresh tab and compare the resulting URL, breadcrumb and sidebar label with a click on **Repositories**. Trace how the same pathname drives both labels in [WorkspaceShell.tsx](frontend/src/components/WorkspaceShell.tsx).
+
 ## Milestone 3 · How a definition gets its line range
 
 Read [python_symbols.py](analyzer/python_symbols.py) alongside its [CLI tests](analyzer/tests/test_python_symbols.py). Look at the test containing `Café.read`. Its decorator is on line 2, the `async def` starts on line 3 and the body ends on line 6. Python's AST supplies the start and end. The walker carries the enclosing name down through child nodes to produce `Café.read.inner`. A relative import records its dots and alias so a future resolver can decide which module it refers to.

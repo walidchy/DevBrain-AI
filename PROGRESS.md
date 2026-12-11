@@ -1,5 +1,9 @@
 # Project progress
 
+## Workspace navigation repair · December 11, 2026
+
+The current launcher serves the workspace on port 3200. Older `#repositories` and `#health` bookmarks now open their dedicated pages. The breadcrumb and sidebar selection follow the route. Keyboard navigation works from the command palette and the phone drawer, including browser Back. The production build and typecheck passed. Edge covered 32 layout combinations and eight axe checks for the two destinations in both themes.
+
 ## Local AI assistant verification · December 8, 2026
 
 Ollama 0.40.21 was installed locally and `qwen2.5-coder:1.5b` was downloaded once as a 986 MB Q4_K_M GGUF model. `/api/tags` and `/api/chat` both returned real responses. Windows port 3100 was reserved by the OS; the launcher, frontend and browser checks now use loopback port 3200. The web health endpoint returned `live=true, ready=true`, and Spring readiness returned `UP`.

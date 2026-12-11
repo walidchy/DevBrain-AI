@@ -46,20 +46,22 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     [panel, open] = useState<Panel>(null),
     [query, search] = useState(""),
     [compact, collapse] = useState(false),
-    [section, setSection] = useState(""),
     [lockError, setLockError] = useState("");
   const [unlockKey, setUnlockKey] = useState("");
   useEffect(() => {
-    const update = () => setSection(location.hash);
-    update();
-    window.addEventListener("hashchange", update);
-    window.addEventListener("popstate", update);
-    return () => {
-      window.removeEventListener("hashchange", update);
-      window.removeEventListener("popstate", update);
-    };
-  }, [pathname]);
+    if (pathname !== "/dashboard") return;
+    function redirectBookmark() {
+      const hash = location.hash;
+      if (hash === "#repositories" || hash === "#health") {
+        router.replace("/dashboard/" + hash.slice(1) + location.search);
+      }
+    }
+    redirectBookmark();
+    window.addEventListener("hashchange", redirectBookmark);
+    return () => window.removeEventListener("hashchange", redirectBookmark);
+  }, [pathname, router]);
   const selected = items?.find((r) => pathname.endsWith("/" + r.id));
+  const destination = places.find((place) => place.href === pathname)?.name;
   useEffect(() => {
     try {
       collapse(localStorage.getItem("devbrain-rail") === "compact");
@@ -109,15 +111,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           className="rail-link"
           aria-label={name}
           title={name}
-          aria-current={
-            pathname === "/dashboard" && href === "/dashboard" + section
-              ? "page"
-              : undefined
-          }
-          onClick={() => {
-            setSection(href.includes("#") ? "#" + href.split("#")[1] : "");
-            open(null);
-          }}
+          aria-current={pathname === href ? "page" : undefined}
+          onNavigate={() => open(null)}
         >
           <Icon />
           <span>{name}</span>
@@ -146,6 +141,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           href={href}
           title={name}
           aria-label={name}
+          onNavigate={() => open(null)}
         >
           <Icon />
           <span>{name}</span>
@@ -187,7 +183,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
               Workspace
             </Link>
             <ChevronRight />
-            <strong>{selected?.name || "Overview"}</strong>
+            <strong>{selected?.name || destination || "Repository"}</strong>
           </nav>
           <div className="shell-tools">
             <button

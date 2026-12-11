@@ -23,6 +23,8 @@ Public pages present product use, architecture, operating instructions and roadm
 
 The application has a shared rail and command bar. Workspace-level destinations stay in the rail. Repository tabs contain local views. The repository selector operates on registered entries, and the workspace selector describes the one supported local workspace. Ctrl/Cmd+K searches destinations and authorized repository names. Notifications show observed indexing activity. Account actions lock the browser session. At the tablet breakpoint the rail becomes a navigation drawer. Breadcrumbs retain location even when the rail is collapsed.
 
+Workspace destinations use page routes for the breadcrumb and active navigation state. The shell redirects older dashboard-section bookmarks to their corresponding pages. Navigation from the mobile drawer closes it when the user follows the link in the same tab.
+
 ## Controls, forms and data
 
 - Use one primary command per task area. A text link navigates. A button changes state or submits a command.

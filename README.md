@@ -67,7 +67,7 @@ Data persists across launches under `%LOCALAPPDATA%\DevBrainAI\<checkout-hash>\`
 
 [View the source explorer screenshot](docs/screenshots/source-explorer.png)
 
-Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3200/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
+Use **Repositories** in the workspace navigation to open the repository list and import form, or **Runtime health** to check the local services. Old workspace bookmarks using `#repositories` or `#health` open the corresponding page. Press **Ctrl+K** (macOS **Cmd+K**) to find a destination or a registered repository. Use the arrow keys and Enter to open a result. On a phone, **Open navigation** opens the workspace drawer. Choose **Local account → Lock workspace** to end the browser session. The public [operating guide](http://127.0.0.1:3200/guide) and the interactive Orbit Ledger example on the homepage work while the workspace is locked.
 
 ### Configuration and development
 

@@ -73,3 +73,44 @@ test("repository error states expose recovery actions without server diagnostics
     await page.unroute("**/api/v1/repositories/" + id);
   }
 });
+
+test("legacy workspace links and keyboard navigation open dedicated pages", async ({
+  page,
+}, info) => {
+  await page.goto("/dashboard#repositories");
+  await expect(page).toHaveURL(/\/dashboard\/repositories$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Repositories" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toContainText("Repositories");
+
+  const mobile = info.project.name === "mobile";
+  if (mobile)
+    await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(
+    page.getByRole("link", { name: "Repositories", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page
+    .getByRole("link", { name: "Runtime health", exact: true })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/dashboard\/health$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Runtime health" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Navigation" })).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/dashboard\/repositories$/);
+
+  await page
+    .getByRole("button", { name: "Search workspace", exact: true })
+    .click();
+  const palette = page.getByRole("dialog", { name: "Search workspace" });
+  await palette.getByRole("textbox").fill("runtime health");
+  await palette.getByRole("textbox").press("Enter");
+  await expect(page).toHaveURL(/\/dashboard\/health$/);
+  await expect(palette).toHaveCount(0);
+  await page.goto("/dashboard#health");
+  await expect(page).toHaveURL(/\/dashboard\/health$/);
+});
