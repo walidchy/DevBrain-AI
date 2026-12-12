@@ -124,6 +124,8 @@ Read [python_symbols.py](analyzer/python_symbols.py) alongside its [CLI tests](a
 
 ## Follow syntax facts into the workspace
 
+In [SymbolPanel](frontend/src/components/SymbolPanel.tsx), trace the effect cleanup that discards responses after a query changes. In the browser fixture, let the lookup fail once and observe how retrying sends the same query again.
+
 | Concept | What DevBrain does | Exercise |
 | --- | --- | --- |
 | Lexical analysis and tokens | Python's tokenizer reads source into names, punctuation and structural tokens such as indentation. It caps the token count before parsing. | Compare a function written on one line with the same function written across an indented block. Count the tokenizer entries with Python's standard library. |

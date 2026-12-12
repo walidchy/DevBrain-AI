@@ -14,7 +14,12 @@ test("source search retries and restores the result after inspecting a file", as
     hash: "a".repeat(64),
   };
   const repository = { id: repo, name: "Orbit Ledger", last_scan_at: "2026-12-12T12:00:00Z" };
+  const definition = {
+    name: "total", kind: "constant", start_line: 2, end_line: 2,
+    parent: null, parameters: [], returns: null, decorators: [],
+  };
   let requests = 0;
+  let symbolRequests = 0;
 
   await page.route("**/api/v1/repositories**", async (route) => {
     const url = new URL(route.request().url());
@@ -32,6 +37,15 @@ test("source search retries and restores the result after inspecting a file", as
         return route.fulfill({ status: 503, json: { error: "private fixture diagnostic" } });
       return route.fulfill({ json: [{ file_id: file.id, ...file, start_line: 2, end_line: 2, rank: 1 }] });
     }
+    if (resource === "symbols") {
+      symbolRequests += 1;
+      expect(url.searchParams.get("q")).toBe("total");
+      if (symbolRequests === 1)
+        return route.fulfill({ status: 503, json: { error: "private fixture diagnostic" } });
+      return route.fulfill({ json: [{
+        ...definition, file_id: file.id, hash: file.hash, path: file.path, symbol_id: 0,
+      }] });
+    }
     const responses: Record<string, unknown> = {
       "": repository,
       scans: [],
@@ -40,7 +54,10 @@ test("source search retries and restores the result after inspecting a file", as
       tree: [file],
       technologies: [],
       git: { history: [] },
-      ["files/" + file.id + "/syntax"]: { hash: file.hash, facts: null },
+      ["files/" + file.id + "/syntax"]: {
+        hash: file.hash, status: "ok",
+        facts: { parser: "typescript", definitions: [definition], imports: [], exports: [] },
+      },
       ["files/" + file.id + "/content"]: { hash: file.hash, content: "// Sample invoice\nexport const total = 15;" },
     };
     return Object.hasOwn(responses, resource)
@@ -65,6 +82,19 @@ test("source search retries and restores the result after inspecting a file", as
   await result.press("Enter");
   await expect(views.getByRole("button", { name: "Explorer", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("Sample invoice", { exact: false }).last()).toBeVisible();
+  await page.keyboard.press("Alt+s");
+  const symbols = page.getByRole("region", { name: "Symbol navigation" });
+  const symbolSearch = symbols.getByRole("textbox", { name: "Search repository symbols" });
+  await expect(symbolSearch).toBeFocused();
+  await symbolSearch.fill("total");
+  await expect(symbols.getByRole("alert")).toHaveText("Symbol search could not load.");
+  await symbols.getByRole("button", { name: "Retry symbol search" }).press("Enter");
+  await expect(symbolSearch).toBeFocused();
+  await expect(symbolSearch).toHaveValue("total");
+  const symbol = symbols.getByRole("button", { name: /total.*L2/ });
+  await expect(symbol).toBeVisible();
+  expect(symbolRequests).toBe(2);
+  await symbol.press("Enter");
   await tab.press("Enter");
   await expect(keywords).toHaveValue("invoice total");
   await expect(page.getByRole("textbox", { name: "Path contains" })).toHaveValue("src/");
@@ -72,6 +102,9 @@ test("source search retries and restores the result after inspecting a file", as
   expect(requests).toBe(2);
 
   if (info.project.name === "desktop") {
+    await views.getByRole("button", { name: "Explorer", exact: true }).click();
+    await page.keyboard.press("Alt+s");
+    await expect(symbolSearch).toBeFocused();
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {

@@ -45,7 +45,7 @@ The source search journey includes retrying a failed request, opening a result i
 
 **Implemented slice.** The JVM publishes versioned Python, TypeScript and JavaScript source facts from bounded parser subprocesses. The explorer searches definitions and opens verified ranges. Python's AST supplies decorators, annotations and nesting. The pinned TypeScript compiler parses JavaScript, TypeScript and JSX-family files with the same syntax library already installed for the web build. PHP, Java and richer semantic analysis remain open for the expanded product.
 
-**Study and verify.** Trace a selected function from AST through PostgreSQL to the verified preview. Compare a changed file with an unchanged refresh, and inspect discarded ranges after a syntax failure. See the [learning exercises](LEARNING.md).
+**Study and verify.** Trace a selected function from AST through PostgreSQL to the verified preview. Compare a changed file with an unchanged refresh, and inspect discarded ranges after a syntax failure. Check that a failed symbol lookup can be retried with the same query. See the [learning exercises](LEARNING.md).
 
 
 ### 4 · Architecture explorer

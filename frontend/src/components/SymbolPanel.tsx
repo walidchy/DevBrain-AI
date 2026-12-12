@@ -19,6 +19,7 @@ export default function SymbolPanel({
   const [query, search] = useState(""),
     [results, found] = useState<Hit[] | null>(null),
     [error, fail] = useState("");
+  const [attempt, retry] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     field.current?.focus();
@@ -37,14 +38,14 @@ export default function SymbolPanel({
           })
           .catch(() => {
             if (current)
-              fail("Symbol search unavailable. Edit the query to retry.");
+              fail("Symbol search could not load.");
           });
     }, 160);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [query, repo]);
+  }, [query, repo, attempt]);
   const definitions = syntax?.facts?.definitions ?? [];
   const depth = definitions.map((entry) => {
     let index = entry.parent,
@@ -82,8 +83,22 @@ export default function SymbolPanel({
           : (file?.path ??
             "Search across files or open a file for its outline.")}
       </p>
-      {error || (!query && problem) ? (
-        <p role="alert">{error || problem}</p>
+      {error ? (
+        <div className="notice">
+          <p role="alert">{error}</p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              retry((value) => value + 1);
+              field.current?.focus();
+            }}
+          >
+            Retry symbol search
+          </button>
+        </div>
+      ) : !query && problem ? (
+        <p role="alert">{problem}</p>
       ) : !rows || (!query && file && !syntax) ? (
         <p role="status">Loading symbols…</p>
       ) : !rows.length ? (

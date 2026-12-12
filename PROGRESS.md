@@ -1,5 +1,11 @@
 # Project progress
 
+## Symbol search recovery · December 12, 2026
+
+Explorer preserves the symbol query after a failed lookup. **Retry symbol search** repeats the request and returns focus to the search field.
+
+The Next.js production build and TypeScript check passed. The Orbit Ledger browser fixture simulated one failed lookup, retried it from the keyboard, and opened the resulting symbol in desktop Chrome and phone emulation. The Symbols panel fit at eight widths in both color schemes and passed four axe checks. The browser fixture used mocked symbol responses.
+
 ## Source search continuity · December 12, 2026
 
 Opening a search result in Explorer now preserves the query, filters, and results. Returning to Search restores focus to the result when its file version is still current. Failed requests offer a retry, and the phone layout gives each search field its own row.

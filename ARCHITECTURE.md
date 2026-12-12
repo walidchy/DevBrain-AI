@@ -124,6 +124,8 @@ The ACL-protected launcher link grants a fresh opaque session. The API stores it
 
 ## Search and engineering records
 
+Explorer keeps the typed symbol query in the browser. A retry repeats the same repository-scoped request, and a superseded request cannot update the current results. Opening a result still verifies its file hash before showing the source range.
+
 The job worker builds a versioned PostgreSQL text index of authorized contents alongside the syntax index. Each chunk spans up to 32 lines with four lines of overlap. CamelCase and underscore identifiers are split before PostgreSQL stems terms and ranks results with `ts_rank_cd`. Search matches by repository, current file hash, language and optional path. Source previews go through the same read-only verification path as symbol navigation. The lexical index has per-file and aggregate work budgets and keeps tokens and line metadata instead of duplicate source text.
 
 The repository workbench keeps the opened Search panel mounted while the user inspects other views in that repository. Search inputs and results live in the panel for that visit. A refreshed tree can make a retained result stale, so each result compares its recorded hash with the current file metadata before offering a source preview.
