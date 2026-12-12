@@ -9,7 +9,7 @@ DevBrain AI is a local-first engineering workbench for exploring Git repositorie
 - Import local Git working trees, refresh their indexes, and inspect scan changes and recent commits.
 - Browse line-numbered source and jump to Python, JavaScript and TypeScript symbols extracted from syntax trees.
 - Follow direct file dependencies to their import declarations.
-- Search indexed source with PostgreSQL full-text search.
+- Search indexed source with PostgreSQL full-text search. Return from the source viewer to the same result and filters.
 - Ask the Ollama assistant questions using keyword and optional semantic retrieval. Model-cited ranges link to the source viewer.
 - Review function-size findings, export editable Markdown documentation and keep repository-scoped improvement tasks.
 

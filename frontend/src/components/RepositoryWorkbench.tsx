@@ -58,6 +58,7 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
     [errorCode, setErrorCode] = useState(0),
     [busy, wait] = useState(false),
     [remove, confirm] = useState(false);
+  const [visitedSearch, markSearchVisited] = useState(false);
   useEffect(() => {
     let current = true;
     let timer: ReturnType<typeof setTimeout>;
@@ -232,7 +233,10 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
               <button
                 key={t}
                 aria-current={t === tab ? "page" : undefined}
-                onClick={() => view(t)}
+                onClick={() => {
+                  if (t === "Search") markSearchVisited(true);
+                  view(t);
+                }}
               >
                 {t}
               </button>
@@ -250,8 +254,8 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
               }}
             />
           )}
-          {tab === "Search" && (
-            <CodeSearch repo={id} files={files} open={open} />
+          {visitedSearch && (
+            <CodeSearch key={id} repo={id} files={files} open={open} visible={tab === "Search"} />
           )}
           {tab === "Assistant" && (
             <AssistantPanel repo={id} files={files} open={open} />

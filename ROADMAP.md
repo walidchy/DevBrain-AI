@@ -31,6 +31,8 @@ The product-quality checkpoint applies to the foundation and every available rep
 
 The workspace navigation links directly to the repository catalog and runtime health pages, including from the mobile drawer and command palette.
 
+The source search journey includes retrying a failed request, opening a result in Explorer, and returning to the same result without losing the query and filters.
+
 ### 2 · Repository intelligence
 
 **Concepts and design.** Canonical paths, anchored directory access, DFS, hashes, relational ownership and local authorization. The single Windows account owns the catalog. Numbered SQL migrations and JDBC batches extend the native database bootstrap. Multi-user membership and ORM mapping remain future decisions.

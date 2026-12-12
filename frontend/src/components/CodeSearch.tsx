@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { api, type SourceFile } from "@/lib/catalog";
 
@@ -17,14 +17,43 @@ export default function CodeSearch({
   repo,
   files,
   open,
+  visible,
 }: {
   repo: string;
   files: SourceFile[];
   open: (file: SourceFile, span: Match) => void;
+  visible: boolean;
 }) {
   const [matches, show] = useState<Match[] | null>(null);
   const [busy, wait] = useState(false);
-  const [error, fail] = useState("");
+  const [failed, fail] = useState(false);
+  const [submitted, remember] = useState("");
+  const openedResult = useRef<HTMLButtonElement>(null);
+  const keywords = useRef<HTMLInputElement>(null);
+  const filesById = useMemo(() => new Map(files.map((file) => [file.id, file])), [files]);
+
+  useEffect(() => {
+    if (!visible || !openedResult.current) return;
+    if (openedResult.current.isConnected && !openedResult.current.disabled)
+      openedResult.current.focus();
+    else keywords.current?.focus();
+  }, [visible]);
+
+  async function run(params: string) {
+    if (busy) return;
+    remember(params);
+    wait(true);
+    fail(false);
+    show(null);
+    try {
+      show(await api<Match[]>("/" + repo + "/search?" + params));
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -33,19 +62,10 @@ export default function CodeSearch({
       if (typeof value === "string" && value.trim())
         params.set(key, value.trim());
     if (!params.has("q")) return;
-    wait(true);
-    fail("");
-    show(null);
-    try {
-      show(await api<Match[]>("/" + repo + "/search?" + params));
-    } catch (e) {
-      fail((e as Error).message);
-    } finally {
-      wait(false);
-    }
+    await run(params.toString());
   }
   return (
-    <section className="repo-section architecture-panel">
+    <section className="repo-section architecture-panel" hidden={!visible}>
       <h2>Search source</h2>
       <p>
         Find words and code identifiers in indexed source. Open a result to
@@ -55,6 +75,7 @@ export default function CodeSearch({
         <label>
           Keywords
           <input
+            ref={keywords}
             required
             maxLength={180}
             name="q"
@@ -74,33 +95,45 @@ export default function CodeSearch({
             ))}
           </select>
         </label>
-        <button className="button primary" disabled={busy}>
+        <button type="submit" className="button primary" disabled={busy}>
           <Search size={16} />
           Search
         </button>
       </form>
       {busy && <p role="status">Searching indexed text…</p>}
-      {error && <p role="alert">{error}</p>}
+      {failed && (
+        <div className="notice search-notice">
+          <p role="alert">Source search could not load.</p>
+          <button type="button" className="button" onClick={() => void run(submitted)}>
+            Retry last search
+          </button>
+        </div>
+      )}
       {matches && !matches.length && (
         <p role="status">
           No matching source ranges. Adjust your keywords or refresh the index.
         </p>
       )}
-      {matches && (
+      {matches && matches.length > 0 && (
         <ul className="search-results">
           {matches.map((hit) => {
-            const file = files.find(
-              (f) => f.id === hit.file_id && f.hash === hit.hash,
-            );
+            const file = filesById.get(hit.file_id);
+            const current = file?.hash === hit.hash;
             return (
               <li key={hit.file_id + ":" + hit.start_line}>
                 <button
-                  disabled={!file}
-                  onClick={() => file && open(file, hit)}
+                  type="button"
+                  disabled={!current}
+                  onClick={(event) => {
+                    if (!file || !current) return;
+                    openedResult.current = event.currentTarget;
+                    open(file, hit);
+                  }}
                 >
                   <strong>{hit.path}</strong>
                   <small>
                     {hit.language} · L{hit.start_line}–{hit.end_line}
+                    {!current && " · Source version changed"}
                   </small>
                 </button>
               </li>

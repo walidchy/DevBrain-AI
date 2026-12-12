@@ -142,6 +142,8 @@ Compare the `completion` and `embedding` capabilities of the installed Ollama mo
 
 Read [TextSearchIndex.java](backend/src/main/java/dev/devbrain/repository/TextSearchIndex.java) and [SearchApi.java](backend/src/main/java/dev/devbrain/repository/SearchApi.java). Full-text search normalizes words into lexemes. A GIN index maps lexemes back to chunks. Search ranks matches and returns file hashes and line ranges. The result reaches the same read-only source viewer used by a symbol.
 
+Follow a result from [CodeSearch](frontend/src/components/CodeSearch.tsx) into Explorer and back. The workbench hides the mounted Search panel while Explorer is active. When Search becomes visible again, the result button can regain focus. Change a fixture file and refresh the index to see how the panel marks a retained result with an older hash.
+
 **Exercise.** Put two search terms on either side of a 28-line boundary in a disposable file, refresh and query them together. Compare the results with terms placed farther apart. Explain how overlap helps and how a structural chunk could improve the boundary.
 
 Read [QualityApi.java](backend/src/main/java/dev/devbrain/repository/QualityApi.java) and [ImprovementApi.java](backend/src/main/java/dev/devbrain/repository/ImprovementApi.java). Function length measures the distance between two source locations. A finding identifies a review candidate. An improvement task records an engineering decision with its own status and priority.

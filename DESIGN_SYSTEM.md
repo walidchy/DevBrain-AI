@@ -41,6 +41,8 @@ The Overview and repository selector send local import requests to the Repositor
 
 Search and quality results use compact actionable rows with path, language or line evidence. Quality findings carry their measured counts. Documentation drafts use a text area and an explicit file download. Improvement tasks use the shared editor dialog with separate deletion review. On narrow widths repository navigation wraps to keep every implemented view reachable.
 
+Source search stacks its controls at phone widths. Returning from Explorer keeps the search fields and results and restores focus to the opened result when its file hash still matches. A stale result stays visible with its status. A failed search offers a retry using the submitted filters.
+
 The assistant composer keeps the draft after a failed send. Conversation switching pauses while a send or deletion is in progress. A delete confirmation focuses the safe action with `data-dialog-initial-focus`, and Escape restores focus to its trigger.
 
 ## Future interaction contracts

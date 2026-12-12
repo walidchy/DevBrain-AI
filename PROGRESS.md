@@ -1,5 +1,11 @@
 # Project progress
 
+## Source search continuity · December 12, 2026
+
+Opening a search result in Explorer now preserves the query, filters, and results. Returning to Search restores focus to the result when its file version is still current. Failed requests offer a retry, and the phone layout gives each search field its own row.
+
+The Next.js production build and TypeScript check passed. The 20 existing Playwright cases passed with Spring and PostgreSQL running locally. The new search regression passed in desktop Chrome and phone emulation, with 16 viewport/theme combinations and four axe checks. Maven passed 23 tests, and the Python and TypeScript parser suites passed eight and three tests respectively.
+
 ## Repository and portfolio documentation · December 11, 2026
 
 The README now shows a 1440 × 900 production workspace capture from the disposable Orbit Ledger repository. Local Ollama embedded four chunks and answered a question about `report.ts`. The model omitted a citation marker. DevBrain kept the answer marked unverified and the retrieved file range opened in Explorer.

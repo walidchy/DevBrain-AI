@@ -549,7 +549,23 @@
   display: grid;
   gap: var(--s1);
   min-width: 0;
+  flex: 1 1 10rem;
   font-size: var(--label);
+}
+.search-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+@media (max-width: 550px) {
+  .code-search label,
+  .code-search .button {
+    flex-basis: 100%;
+  }
+  .code-search :is(input, select, button) {
+    min-height: 44px;
+  }
 }
 .code-search input,
 .code-search select,
@@ -571,7 +587,7 @@
   width: 100%;
   overflow-wrap: anywhere;
 }
-.search-results button:hover {
+.search-results button:not(:disabled):hover {
   background: var(--tint);
 }
 .search-results small {
