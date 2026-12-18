@@ -4,6 +4,8 @@ DevBrain AI is a local-first engineering workbench for exploring Git repositorie
 
 ![DevBrain AI repository assistant answering a question about the Orbit Ledger sample](docs/screenshots/devbrain-ai.png)
 
+[Start on Windows](#getting-started) · [Try a first scan](#first-scan) · [Run the tests](docs/development.md) · [Supported features](docs/status.md)
+
 ## Key features
 
 - Import local Git working trees, refresh their indexes, and inspect scan changes and recent commits.
@@ -44,7 +46,13 @@ cd DevBrain-AI
 
 Setup builds the backend and frontend. The launcher initializes a local PostgreSQL cluster, starts the services on loopback and opens a private browser sign-in link. Keep the launcher open while you work. Use **Import repository** to register a folder, or run `.\scripts\New-DevBrainSample.ps1` and import the path it prints.
 
-For the optional assistant, install and start Ollama and pull the chat model. Pull the embedding model to enable semantic retrieval, then run **Index knowledge** in the repository’s Assistant tab after its first scan.
+## First scan
+
+1. Use the private sign-in link opened by the launcher. If the tab closes, follow [the sign-in recovery steps](docs/windows.md#first-run).
+2. Choose a small local Git working tree you own. Enter its absolute folder path when importing. A GitHub URL will not work here.
+3. After indexing finishes, search for a function from the project and open a result. Check the file path and line number against the original source.
+
+Browsing and keyword search work without a model. For the optional assistant, install and start Ollama and pull the chat model. Pull the embedding model to enable semantic retrieval, then run **Index knowledge** in the repository’s Assistant tab after its first scan.
 
 ```powershell
 ollama pull qwen2.5-coder:1.5b
