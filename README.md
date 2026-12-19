@@ -67,6 +67,12 @@ ollama pull qwen3-embedding:0.6b
 
 [Windows setup and troubleshooting](docs/windows.md) · [Development and testing](docs/development.md)
 
+## Check the public interface
+
+From `frontend/`, run `npm ci`, `npm run build` and `npm run test:e2e -- tests/workbench.spec.ts tests/design.spec.ts`. Install Playwright Chromium first or set `PLAYWRIGHT_CHANNEL=chrome` for installed Chrome. The public journeys cover desktop and mobile. Tests marked live require the local services.
+
+[Runtime diagram](https://walidchyboub.com/projects/devbrain-ai/#screen/4)
+
 ## Project status
 
 Working single-owner release for local Windows use. Analysis is limited to the supported languages and direct imports. Interactive dependency graphs, remote repository imports and multi-user deployment remain planned. Retrieval and answer quality still need evaluation against a labeled dataset.
