@@ -6,6 +6,12 @@ DevBrain AI is a local-first engineering workbench for exploring Git repositorie
 
 [Start on Windows](#getting-started) · [Try a first scan](#first-scan) · [Run the tests](docs/development.md) · [Supported features](docs/status.md)
 
+## Open the public demo
+
+Switch from **Source** to **Evidence** in Orbit Ledger. Compare the package list with `package.json`, then select **Storage** in the runtime diagram. These panels use the bundled example and work without importing a repository.
+
+![Evidence in the Orbit Ledger demo](docs/screenshots/evidence.webp)
+
 ## Key features
 
 - Import local Git working trees, refresh their indexes, and inspect scan changes and recent commits.
