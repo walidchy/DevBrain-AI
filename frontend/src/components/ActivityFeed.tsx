@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { GitCommitHorizontal } from "lucide-react";
+import { History } from "lucide-react";
 import { useWorkspace } from "./WorkspaceData";
-import { date } from "@/lib/catalog";
+import { ago, date } from "@/lib/catalog";
 export default function ActivityFeed() {
   const { items } = useWorkspace();
   const rows = (items ?? [])
@@ -10,29 +10,31 @@ export default function ActivityFeed() {
     .sort((a, b) => b.last_scan_at!.localeCompare(a.last_scan_at!))
     .slice(0, 5);
   return (
-    <section className="activity">
-      <div className="panel-title">
-        <h2>Recent indexing activity</h2>
+    <section className="activity card">
+      <div className="card-head">
+        <h2>
+          <History /> Recent indexing activity
+        </h2>
       </div>
-      {rows.length ? (
-        <ol>
-          {rows.map((r) => (
-            <li key={r.id}>
-              <GitCommitHorizontal />
-              <div>
+      <div className="card-body">
+        {rows.length ? (
+          <ol className="timeline">
+            {rows.map((r) => (
+              <li key={r.id}>
                 <Link prefetch={false} href={"/dashboard/repositories/" + r.id}>
                   {r.name}
                 </Link>
-                <small>Index published · {date(r.last_scan_at)}</small>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="state-copy">
-          Completed scans appear here when the workspace is unlocked.
-        </p>
-      )}
+                <small title={date(r.last_scan_at)}>
+                  Index published · {(r.files ?? 0).toLocaleString("en")} files
+                  · {ago(r.last_scan_at)}
+                </small>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>Completed scans appear here when the workspace is unlocked.</p>
+        )}
+      </div>
     </section>
   );
 }

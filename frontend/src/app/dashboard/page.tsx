@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import RepositoryLibrary from "@/components/RepositoryLibrary";
 import HealthPanel from "@/components/HealthPanel";
 import ActivityFeed from "@/components/ActivityFeed";
+import WorkspaceNumbers from "@/components/WorkspaceNumbers";
 export const metadata: Metadata = { title: "Workspace" };
 export default function Dashboard() {
   return (
@@ -10,10 +11,13 @@ export default function Dashboard() {
         <h1>Workspace overview</h1>
         <p>Repository indexes and local runtime.</p>
       </div>
-      <RepositoryLibrary />
+      <WorkspaceNumbers />
       <div className="operations">
-        <ActivityFeed />
-        <HealthPanel />
+        <RepositoryLibrary />
+        <div>
+          <HealthPanel />
+          <ActivityFeed />
+        </div>
       </div>
     </main>
   );

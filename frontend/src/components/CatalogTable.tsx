@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { FolderGit2, Search, ArrowUpRight } from "lucide-react";
-import type { Repository } from "@/lib/catalog";
+import { ArrowUpRight, FolderGit2, GitBranch, Search } from "lucide-react";
+import { ago, date, type Repository } from "@/lib/catalog";
 export default function CatalogTable({ items }: { items: Repository[] }) {
   const [query, search] = useState(""),
     [filter, scope] = useState("All"),
@@ -24,6 +24,7 @@ export default function CatalogTable({ items }: { items: Repository[] }) {
               a.last_scan_at || a.imported_at,
             ),
     );
+  const most = Math.max(1, ...items.map((r) => r.files ?? 0));
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 10) - 1));
   return (
     <>
@@ -63,7 +64,7 @@ export default function CatalogTable({ items }: { items: Repository[] }) {
         </select>
       </div>
       {!rows.length ? (
-        <p className="state-copy">
+        <p className="card-body">
           No repositories match these filters.{" "}
           <button
             className="text-link"
@@ -96,23 +97,40 @@ export default function CatalogTable({ items }: { items: Repository[] }) {
                     href={"/dashboard/repositories/" + r.id}
                   >
                     <FolderGit2 />
-                    {r.name}
+                    <span>
+                      <strong>{r.name}</strong>
+                      {r.description && <small>{r.description}</small>}
+                    </span>
                     <ArrowUpRight />
                   </Link>
                 </th>
                 <td>
-                  <code>{r.branch || "—"}</code>
+                  <span className="branch">
+                    <GitBranch /> <code>{r.branch || "—"}</code>
+                  </span>
                 </td>
-                <td>{r.files ?? "—"}</td>
+                <td className="file-count">
+                  {r.files?.toLocaleString("en") ?? "—"}
+                  <i aria-hidden="true">
+                    <b style={{ width: (100 * (r.files ?? 0)) / most + "%" }} />
+                  </i>
+                </td>
                 <td>
                   <span className={"state state-" + r.scan_state}>
                     {r.archived ? "Archived" : r.scan_state}
                   </span>
                 </td>
                 <td className="last-scan">
-                  {r.last_scan_at
-                    ? new Date(r.last_scan_at).toLocaleDateString()
-                    : "Pending"}
+                  {r.last_scan_at ? (
+                    <time
+                      dateTime={r.last_scan_at}
+                      title={date(r.last_scan_at)}
+                    >
+                      {ago(r.last_scan_at)}
+                    </time>
+                  ) : (
+                    "Pending"
+                  )}
                 </td>
               </tr>
             ))}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { ListTodo, Plus, Search } from "lucide-react";
 import { api } from "@/lib/catalog";
 import { Dialog } from "./Dialog";
 
@@ -71,10 +72,13 @@ export default function Improvements({ repo }: { repo: string }) {
       (!status || r.status === status) &&
       (r.title + " " + r.notes).toLowerCase().includes(query.toLowerCase()),
   );
+  const board = statuses.filter((name) => !status || name === status);
   return (
-    <section className="repo-section architecture-panel">
-      <div className="panel-title">
-        <h2>Improvement tasks</h2>
+    <section className="card panel">
+      <div className="card-head">
+        <h2>
+          <ListTodo /> Improvement tasks {rows && <small>{rows.length}</small>}
+        </h2>
         <button
           className="button primary"
           onClick={() => {
@@ -82,16 +86,19 @@ export default function Improvements({ repo }: { repo: string }) {
             edit(blank);
           }}
         >
-          New task
+          <Plus /> New task
         </button>
       </div>
-      <div className="explorer-tools">
-        <input
-          aria-label="Search tasks"
-          placeholder="Search tasks"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
+      <div className="panel-tools">
+        <label className="search-box">
+          <Search />
+          <input
+            aria-label="Search tasks"
+            placeholder="Search tasks"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
         <select
           aria-label="Filter task status"
           value={status}
@@ -104,8 +111,8 @@ export default function Improvements({ repo }: { repo: string }) {
         </select>
       </div>
       {error && !task ? (
-        <p role="alert">
-          {error}{" "}
+        <div className="notice">
+          <p role="alert">{error}</p>
           <button
             className="button"
             onClick={() => {
@@ -115,29 +122,53 @@ export default function Improvements({ repo }: { repo: string }) {
           >
             Retry
           </button>
-        </p>
+        </div>
       ) : !visible ? (
-        <p role="status">Loading tasks…</p>
+        <div className="skeleton" role="status" aria-label="Loading tasks" />
       ) : !visible.length ? (
-        <p>No matching improvement tasks.</p>
+        <div className="empty">
+          <ListTodo />
+          <h3>No matching improvement tasks.</h3>
+          <p>
+            Keep a note of what you want to change while you read this
+            repository.
+          </p>
+        </div>
       ) : (
-        <ul className="search-results">
-          {visible.map((t) => (
-            <li key={t.id}>
-              <button
-                onClick={() => {
-                  fail("");
-                  edit(t);
-                }}
-              >
-                <strong>{t.title}</strong>
-                <small>
-                  {t.status} · {t.priority} priority
-                </small>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="board card-body" data-columns={board.length}>
+          {board.map((name) => {
+            const column = visible.filter((t) => t.status === name);
+            return (
+              <section key={name} data-status={name}>
+                <h3>
+                  {name} <small>{column.length}</small>
+                </h3>
+                {column.length ? (
+                  <ul>
+                    {column.map((t) => (
+                      <li key={t.id}>
+                        <button
+                          onClick={() => {
+                            fail("");
+                            edit(t);
+                          }}
+                        >
+                          <strong>{t.title}</strong>
+                          {t.notes && <span>{t.notes}</span>}
+                          <small data-priority={t.priority}>
+                            {t.priority} priority · {t.status}
+                          </small>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Nothing here yet.</p>
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
       {task && (
         <Dialog
@@ -160,20 +191,23 @@ export default function Improvements({ repo }: { repo: string }) {
             <div className="dialog-body">
               <p>Delete “{task.title}” from this workspace?</p>
               {error && <p role="alert">{error}</p>}
-              <button
-                className="button"
-                onClick={() => setConfirm(false)}
-                disabled={busy}
-              >
-                Keep task
-              </button>{" "}
-              <button
-                className="button danger"
-                onClick={() => void change()}
-                disabled={busy}
-              >
-                Confirm task deletion
-              </button>
+              <div className="hero-actions">
+                <button
+                  className="button"
+                  data-dialog-initial-focus
+                  onClick={() => setConfirm(false)}
+                  disabled={busy}
+                >
+                  Keep task
+                </button>
+                <button
+                  className="button danger"
+                  onClick={() => void change()}
+                  disabled={busy}
+                >
+                  Confirm task deletion
+                </button>
+              </div>
             </div>
           ) : (
             <form className="import-form" onSubmit={change}>
@@ -195,22 +229,24 @@ export default function Improvements({ repo }: { repo: string }) {
                   rows={4}
                 />
               </label>
-              <label>
-                Status
-                <select name="status" defaultValue={task.status}>
-                  {statuses.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Priority
-                <select name="priority" defaultValue={task.priority}>
-                  {priorities.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="field-pair">
+                <label>
+                  Status
+                  <select name="status" defaultValue={task.status}>
+                    {statuses.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Priority
+                  <select name="priority" defaultValue={task.priority}>
+                    {priorities.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               {error && <p role="alert">{error}</p>}
               <footer>
                 {task.id && (

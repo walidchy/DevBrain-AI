@@ -31,6 +31,12 @@ const places = [
   { name: "Guide", href: "/guide", Icon: BookOpen },
   { name: "Roadmap", href: "/roadmap", Icon: Map },
 ];
+const initials = (name: string) => {
+  const words = name.split(/[\s_-]+/).filter(Boolean);
+  return (words.length > 1 ? words.map((word) => word[0]).join("") : name)
+    .slice(0, 2)
+    .toUpperCase();
+};
 type Panel =
   | "Search workspace"
   | "Notifications"
@@ -87,6 +93,14 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       href: "/dashboard/repositories/" + r.id,
     })),
   ].filter((r) => r.label.toLowerCase().includes(query.toLowerCase()));
+  const recent = [...(items ?? [])]
+    .filter((r) => !r.archived || r.id === selected?.id)
+    .sort((a, b) =>
+      (b.last_scan_at || b.imported_at).localeCompare(
+        a.last_scan_at || a.imported_at,
+      ),
+    )
+    .slice(0, 6);
   const nav = (
     <>
       <div className="rail-brand">
@@ -116,22 +130,44 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         >
           <Icon />
           <span>{name}</span>
+          {name === "Repositories" && !!items?.length && (
+            <small aria-hidden="true">{items.length}</small>
+          )}
         </Link>
       ))}
-      <button
-        className="selector repo-selector"
-        disabled={!items}
-        title={items ? "Select repository" : "Sign in to select a repository"}
-        aria-label="Select repository"
-        onClick={() => {
-          search("");
-          open("Select repository");
-        }}
-      >
-        <FolderGit2 />
-        <span>{selected?.name || "Select repository"}</span>
-        <ChevronsUpDown />
-      </button>
+      <div className="rail-group">
+        Repositories
+        <button
+          className="icon-button"
+          disabled={!items}
+          title={items ? "Select repository" : "Sign in to select a repository"}
+          aria-label="Select repository"
+          onClick={() => {
+            search("");
+            open("Select repository");
+          }}
+        >
+          <ChevronsUpDown />
+        </button>
+      </div>
+      {recent.map((r) => (
+        <Link
+          prefetch={false}
+          key={r.id}
+          href={"/dashboard/repositories/" + r.id}
+          className="rail-link rail-repo"
+          title={r.name}
+          aria-current={r.id === selected?.id ? "page" : undefined}
+          onNavigate={() => open(null)}
+        >
+          <i aria-hidden="true">{initials(r.name)}</i>
+          <span>{r.name}</span>
+          <b aria-hidden="true" className={"dot state-" + r.scan_state} />
+        </Link>
+      ))}
+      {items && !items.length && (
+        <p className="rail-note">Imported repositories appear here.</p>
+      )}
       <div className="rail-group">Resources</div>
       {places.slice(3).map(({ href, name, Icon }) => (
         <Link

@@ -1,8 +1,21 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, Copy, Plus, RefreshCw, Send, Trash2 } from "lucide-react";
+import {
+  Bot,
+  Copy,
+  Cpu,
+  FileCode2,
+  Layers,
+  MessageSquare,
+  Plus,
+  RefreshCw,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { api, type SourceFile } from "@/lib/catalog";
+import AnswerText from "./AnswerText";
 import { Dialog } from "./Dialog";
+import FilePath from "./FilePath";
 
 type Evidence = {
   id: string;
@@ -42,6 +55,12 @@ type Knowledge = {
   indexedChunks: number;
   pendingChunks: number;
 };
+
+const prompts = [
+  "What does this project do, and where does it start?",
+  "Which files validate the data that comes in?",
+  "How does this repository handle authentication?",
+];
 
 export default function AssistantPanel({
   repo,
@@ -200,8 +219,20 @@ export default function AssistantPanel({
     }
   }
 
+  const show = (item: Evidence) => {
+    const file = files.find((entry) => entry.id === item.fileId);
+    return file && file.hash === item.hash
+      ? () => open(file, { start_line: item.startLine, end_line: item.endLine })
+      : undefined;
+  };
+  const indexed = knowledge?.totalChunks
+    ? knowledge.indexedChunks / knowledge.totalChunks
+    : 0;
   return (
-    <section className="assistant-layout" aria-label="Repository assistant">
+    <section
+      className="assistant-layout card"
+      aria-label="Repository assistant"
+    >
       <aside className="assistant-conversations">
         <div className="assistant-actions">
           <button
@@ -215,18 +246,25 @@ export default function AssistantPanel({
             {knowledge ? (
               <>
                 <span>
-                  Knowledge index · {knowledge.indexedChunks}/
-                  {knowledge.totalChunks} chunks
-                  {knowledge.pendingChunks > 0 &&
-                    ` · ${knowledge.pendingChunks} pending`}
+                  <Layers /> Knowledge index
+                  <b>
+                    {knowledge.indexedChunks}/{knowledge.totalChunks}
+                  </b>
                 </span>
-                <small>Each batch embeds up to 16 chunks locally.</small>
+                <i aria-hidden="true">
+                  <b style={{ width: 100 * indexed + "%" }} />
+                </i>
+                <small>
+                  {knowledge.pendingChunks > 0
+                    ? `${knowledge.pendingChunks} chunks pending. Each batch embeds up to 16 locally.`
+                    : "Each batch embeds up to 16 chunks locally."}
+                </small>
               </>
             ) : (
               <span>Knowledge index status unavailable</span>
             )}
             <button
-              className="button"
+              className="button compact"
               onClick={() => void indexKnowledge()}
               disabled={indexing || !knowledge?.pendingChunks}
             >
@@ -251,7 +289,7 @@ export default function AssistantPanel({
               disabled={conversationBusy}
               onClick={() => selectConversation(item)}
             >
-              <Bot size={15} />
+              <MessageSquare />
               <span>{item.title}</span>
             </button>
           ))}
@@ -264,7 +302,8 @@ export default function AssistantPanel({
         <header className="assistant-toolbar">
           <div>
             <strong>Repository assistant</strong>
-            <small>
+            <small data-available={status.available}>
+              <Cpu />
               {status.available
                 ? "Local Ollama available"
                 : status.error || "Provider unavailable"}
@@ -311,23 +350,28 @@ export default function AssistantPanel({
         <div className="assistant-messages" aria-live="polite">
           {!messages.length && (
             <div className="assistant-empty">
+              <Bot />
               <h2>Ask about this repository</h2>
               <p>
                 Answers can cite indexed source ranges. Check each citation;
                 retrieved passages do not automatically support every generated
                 claim.
               </p>
-              <button
-                disabled={conversationBusy}
-                onClick={() => {
-                  setQuestion(
-                    "How does this repository handle authentication?",
-                  );
-                  composer.current?.focus();
-                }}
-              >
-                How does this repository handle authentication?
-              </button>
+              <div className="suggestions">
+                {prompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    className="button"
+                    disabled={conversationBusy}
+                    onClick={() => {
+                      setQuestion(prompt);
+                      composer.current?.focus();
+                    }}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {messages.map((message) => (
@@ -336,9 +380,19 @@ export default function AssistantPanel({
               key={message.id}
             >
               <strong>{message.role === "user" ? "You" : "Assistant"}</strong>
-              <div className="assistant-copy">
-                <pre>{message.content}</pre>
-              </div>
+              {message.role === "user" ? (
+                <p>{message.content}</p>
+              ) : (
+                <AnswerText
+                  text={message.content}
+                  cite={(marker) => {
+                    const item = message.evidence?.find(
+                      ({ id }) => "E" + id === marker || id === marker,
+                    );
+                    return item && show(item);
+                  }}
+                />
+              )}
               {message.role === "assistant" && (
                 <>
                   {message.evidence?.length > 0 && (
@@ -349,23 +403,15 @@ export default function AssistantPanel({
                           : "Stored references · citation provenance unavailable"}
                       </strong>
                       {message.evidence.map((citation) => {
-                        const file = files.find(
-                          (item) => item.id === citation.fileId,
-                        );
+                        const go = show(citation);
                         return (
-                          <button
-                            key={citation.id}
-                            disabled={!file || file.hash !== citation.hash}
-                            onClick={() =>
-                              file &&
-                              open(file, {
-                                start_line: citation.startLine,
-                                end_line: citation.endLine,
-                              })
-                            }
-                          >
-                            [E{citation.id}] {citation.path} · L
-                            {citation.startLine}–{citation.endLine}
+                          <button key={citation.id} disabled={!go} onClick={go}>
+                            <FileCode2 />
+                            <b>[E{citation.id}]</b>{" "}
+                            <FilePath path={citation.path} />
+                            <small>
+                              L{citation.startLine}–{citation.endLine}
+                            </small>
                           </button>
                         );
                       })}
@@ -384,21 +430,10 @@ export default function AssistantPanel({
                         {message.sources.length}
                       </summary>
                       {message.sources.map((source) => {
-                        const file = files.find(
-                          (item) => item.id === source.fileId,
-                        );
+                        const go = show(source);
                         return (
                           <article key={source.id}>
-                            <button
-                              disabled={!file || file.hash !== source.hash}
-                              onClick={() =>
-                                file &&
-                                open(file, {
-                                  start_line: source.startLine,
-                                  end_line: source.endLine,
-                                })
-                              }
-                            >
+                            <button disabled={!go} onClick={go}>
                               [E{source.id}] {source.path} · L{source.startLine}
                               –{source.endLine}
                             </button>
@@ -429,6 +464,7 @@ export default function AssistantPanel({
           ))}
           {busy && (
             <p role="status" className="assistant-loading">
+              <i aria-hidden="true" />
               Retrieving evidence and generating a response…
             </p>
           )}

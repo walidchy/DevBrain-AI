@@ -1,0 +1,92 @@
+@font-face {
+  font-family: Geist;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6fa, #090c13);
+  --panel: light-dark(#fff, #0f141e);
+  --surface: light-dark(#ebeff6, #161d2a);
+  --raised: light-dark(#fff, #1a2232);
+  --ink: light-dark(#10182a, #eef3fb);
+  --muted: light-dark(#46536a, #a8b5c9);
+  --quiet: light-dark(#5d6b82, #8494ac);
+  --line: light-dark(#d7deea, #212b3c);
+  --line-strong: light-dark(#b7c3d6, #34435c);
+  --accent: light-dark(#2557d6, #7ea6ff);
+  --action: #2f66f0;
+  --action-ink: #fff;
+  --tint: light-dark(#e5edff, #14213b);
+  /* Evidence: a verified line range, a citation, an edge that is being traced. */
+  --trace: light-dark(#0a7286, #4fd6e8);
+  --trace-tint: light-dark(#dff4f7, #0e2a35);
+  --good: light-dark(#17694a, #5bd6a0);
+  --warning: light-dark(#7d4e0c, #f2c063);
+  --bad: light-dark(#a52c30, #ff9a97);
+  --meter: light-dark(#c27c0e, #f2c063);
+  /* Languages take the first three. Everything else stays neutral. */
+  --chart-1: light-dark(#257de0, #338ced);
+  --chart-2: light-dark(#f47230, #e76624);
+  --chart-3: light-dark(#00b894, #00a888);
+  --chart-other: light-dark(#8593aa, #66758f);
+  --chart-plain: light-dark(#bcc6d6, #3b475b);
+  --code-keyword: light-dark(#7a3ec8, #b79cff);
+  --code-string: light-dark(#1c6b3f, #8fdca9);
+  --code-number: light-dark(#9a4a05, #f5b97a);
+  --code-title: light-dark(#1f52c9, #86b0ff);
+  --code-type: light-dark(#0a6b7d, #66d6e6);
+  --code-comment: light-dark(#5d6b82, #8494ac);
+  --shadow:
+    0 1px 2px light-dark(#10182a0a, #0004),
+    0 18px 48px -18px light-dark(#10182a26, #000b);
+  --glow:
+    0 0 0 1px light-dark(#2f66f01f, #7ea6ff24),
+    0 24px 80px -28px light-dark(#2f66f04d, #2f66f07a);
+  --display: Geist, Arial, sans-serif;
+  --sans: var(--display);
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --title: clamp(26px, 2.3vw, 34px);
+  --section: 17px;
+  --body: 14px;
+  --label: 13px;
+  --meta: 12px;
+  --code: 12.5px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 88px;
+  --radius: 6px;
+  --card: 10px;
+  --control: 36px;
+  --border: 1px solid var(--line);
+  --fast: 150ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --focus: 2px solid var(--accent);
+  --z-header: 5;
+  --z-overlay: 20;
+  --z-opening: 60;
+  --rail: 236px;
+  --content: 1260px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@custom-media --phone (max-width: 640px);
+@custom-media --tablet (max-width: 900px);

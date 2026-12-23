@@ -1,58 +1,69 @@
-import { date } from "@/lib/catalog";
+import { Braces } from "lucide-react";
+import { ago, date } from "@/lib/catalog";
 import type { SyntaxSummary as Summary } from "@/lib/syntax";
 export default function SyntaxSummary({ data }: { data: Summary }) {
   const run = data.runs[0],
     m = data.metrics;
+  const failures = data.outcomes.filter((o) => o.status !== "ok");
   return (
-    <section className="repo-section syntax-summary">
-      <h2>Source intelligence</h2>
-      {run ? (
-        <>
-          <dl>
-            {Object.entries({
-              "Analyzed files": m.analyzed,
-              Symbols: m.symbols,
-              Classes: m.classes,
-              "Functions and methods": m.functions,
-              Interfaces: m.interfaces,
-              Imports: m.imports,
-            }).map(([label, count]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{count}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            {m.languages.join(" · ") || "No parsed languages"} ·{" "}
-            {run.unsupported} unsupported files ·{" "}
-            {data.outcomes.find((o) => o.status === "syntax_error")?.files ?? 0}{" "}
-            syntax errors
-          </p>
-          <p>
-            {run.state} · {run.processed} / {run.supported} supported files
-            checked · {run.reused} reused ·{" "}
-            {(run.duration_ms / 1000).toFixed(2)} s
-          </p>
-          {data.outcomes
-            .filter((o) => o.status !== "ok" && o.status !== "syntax_error")
-            .map((o) => (
-              <p key={o.status}>
-                {o.status.replaceAll("_", " ")} · {o.files} files
+    <section className="card span-5 syntax-summary">
+      <div className="card-head">
+        <h2>
+          <Braces /> Source intelligence
+        </h2>
+        {m?.languages?.length ? (
+          <span className="chip">{m.languages.join(" · ")}</span>
+        ) : null}
+      </div>
+      <div className="card-body">
+        {run ? (
+          <>
+            <dl>
+              {Object.entries({
+                "Analyzed files": m.analyzed,
+                Classes: m.classes,
+                Interfaces: m.interfaces,
+                Functions: m.functions,
+                Imports: m.imports,
+                Definitions: m.symbols,
+              }).map(([label, count]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{count.toLocaleString("en")}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              {run.processed} of {run.supported} supported files checked in{" "}
+              {(run.duration_ms / 1000).toFixed(2)} s · {run.reused} reused ·{" "}
+              {run.unsupported} without a parser
+            </p>
+            {failures.map((o) => (
+              <p key={o.status} className="syntax-failure">
+                {o.status.replaceAll("_", " ")} · {o.files}{" "}
+                {o.files === 1 ? "file" : "files"}
               </p>
             ))}
+            <p
+              title={
+                data.last_success.finished_at
+                  ? date(data.last_success.finished_at)
+                  : undefined
+              }
+            >
+              Last complete run ·{" "}
+              {data.last_success.finished_at
+                ? ago(data.last_success.finished_at)
+                : "none recorded"}
+            </p>
+          </>
+        ) : (
           <p>
-            Last run with all supported files analyzed ·{" "}
-            {data.last_success.finished_at
-              ? date(data.last_success.finished_at)
-              : "None recorded"}
+            Refresh the index to analyze Python, JavaScript and TypeScript
+            files.
           </p>
-        </>
-      ) : (
-        <p>
-          Refresh the index to analyze Python, JavaScript and TypeScript files.
-        </p>
-      )}
+        )}
+      </div>
     </section>
   );
 }

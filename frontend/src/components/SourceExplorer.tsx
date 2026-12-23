@@ -11,9 +11,14 @@ import {
   Folder,
   FolderOpen,
   Search,
+  ShieldCheck,
 } from "lucide-react";
 import { api, size, type SourceFile } from "@/lib/catalog";
 
+import { highlightLines } from "@/lib/highlight";
+import { colorOf, families, isSource, type Family } from "@/lib/languages";
+import CodeLine from "./CodeLine";
+import Minimap from "./Minimap";
 import SymbolPanel from "./SymbolPanel";
 import type { FileSyntax, Hit } from "@/lib/syntax";
 
@@ -47,13 +52,22 @@ function nextLevel(tree: Tree, opened: Set<string>) {
   }
   return [];
 }
-function FileGlyph({ language }: { language: string }) {
-  if (["JSON", "TypeScript", "JavaScript"].includes(language))
-    return <Braces aria-hidden="true" />;
-  if (["Markdown", "Text"].includes(language))
-    return <FileText aria-hidden="true" />;
-  if (language === "CSS") return <Hash aria-hidden="true" />;
-  return <FileCode2 aria-hidden="true" />;
+function FileGlyph({ language, list }: { language: string; list: Family[] }) {
+  const Icon = ["JSON", "TypeScript", "JavaScript"].includes(language)
+    ? Braces
+    : ["Markdown", "Text"].includes(language)
+      ? FileText
+      : language === "CSS"
+        ? Hash
+        : FileCode2;
+  return (
+    <Icon
+      aria-hidden="true"
+      style={{
+        color: isSource(language) ? colorOf(language, list) : "var(--quiet)",
+      }}
+    />
+  );
 }
 function Branch({
   node,
@@ -63,6 +77,7 @@ function Branch({
   choose,
   selected,
   filter,
+  list,
 }: {
   node: Tree;
   prefix: string;
@@ -71,6 +86,7 @@ function Branch({
   choose: (f: SourceFile) => void;
   selected?: string;
   filter: boolean;
+  list: Family[];
 }) {
   return (
     <ul>
@@ -99,6 +115,7 @@ function Branch({
                 choose={choose}
                 selected={selected}
                 filter={filter}
+                list={list}
               />
             )}
           </li>
@@ -111,34 +128,12 @@ function Branch({
             title={f.path}
             onClick={() => choose(f)}
           >
-            <FileGlyph language={f.language} />
+            <FileGlyph language={f.language} list={list} />
             {f.path.split("/").at(-1)}
           </button>
         </li>
       ))}
     </ul>
-  );
-}
-const tokens =
-  /(\/\/.*$|^\s*#.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:async|await|class|const|def|export|from|function|if|import|interface|let|new|package|public|return|static|type|var|void|true|false|null|\d+)\b)/g;
-function highlight(line: string) {
-  return line.split(tokens).map((t, i) =>
-    i % 2 ? (
-      <span
-        key={i}
-        className={
-          /^["']/.test(t)
-            ? "syntax-string"
-            : /^\s*(?:#|\/\/)/.test(t)
-              ? "syntax-comment"
-              : "syntax-key"
-        }
-      >
-        {t}
-      </span>
-    ) : (
-      t
-    ),
   );
 }
 export default function SourceExplorer({
@@ -156,15 +151,7 @@ export default function SourceExplorer({
 }) {
   const [query, search] = useState(""),
     [lang, filter] = useState(""),
-    [opened, setOpened] = useState(
-      () =>
-        new Set(
-          selected?.path
-            .split("/")
-            .slice(0, -1)
-            .map((_, i, a) => a.slice(0, i + 1).join("/")) ?? [],
-        ),
-    ),
+    [opened, setOpened] = useState(() => new Set<string>()),
     [width, resize] = useState(32);
   const [content, show] = useState<string | null>(null),
     [error, fail] = useState(""),
@@ -182,6 +169,19 @@ export default function SourceExplorer({
       ),
     [files, query, lang],
   );
+  // The tree follows the open file, whichever view it was opened from.
+  useEffect(() => {
+    if (!selected) return;
+    const folders = selected.path.split("/").slice(0, -1);
+    setOpened(
+      (old) =>
+        new Set([
+          ...old,
+          ...folders.map((_, i) => folders.slice(0, i + 1).join("/")),
+        ]),
+    );
+  }, [selected]);
+  const list = useMemo(() => families(files), [files]);
   const [mode, setMode] = useState<"Files" | "Symbols">("Files");
   const [hit, setHit] = useState<Hit | null>(null);
   const [syntax, setSyntax] = useState<FileSyntax | null>(null),
@@ -275,13 +275,23 @@ export default function SourceExplorer({
   useEffect(() => {
     if ((range || manualLine) && content !== null) startLine.current?.focus();
   }, [range, content, manualLine, page]);
-  const lines = useMemo(() => content?.split(/\r\n|\n|\r/) ?? [], [content]);
+  const lines = useMemo(
+    () =>
+      content === null ? [] : highlightLines(content, selected?.language ?? ""),
+    [content, selected?.language],
+  );
+  const jump = (line: number) => {
+    setManualLine(line);
+    turn(Math.floor((line - 1) / 100));
+    setToolFeedback("At line " + line + ".");
+    if (line === manualLine) startLine.current?.focus();
+  };
   const pages = Math.max(1, Math.ceil(lines.length / 100));
   return (
-    <section className="explorer">
+    <section className="explorer card">
       <div className="explorer-tools">
-        <label>
-          <Search size={15} />
+        <label className="search-box">
+          <Search />
           <input
             aria-label="Search filenames"
             value={query}
@@ -369,6 +379,7 @@ export default function SourceExplorer({
                   }}
                   selected={selected?.id}
                   filter={!!query || !!lang}
+                  list={list}
                 />
               )}
             </>
@@ -398,7 +409,7 @@ export default function SourceExplorer({
                           search(parts.slice(0, i + 1).join("/") + "/");
                         }}
                       >
-                        {part} /
+                        {part}/
                       </button>
                     ),
                   )}
@@ -429,6 +440,9 @@ export default function SourceExplorer({
                 </button>
               </header>
               <div className="code-meta">
+                <span className="verified">
+                  <ShieldCheck /> Read-only
+                </span>
                 {selected.language} · {size(selected.size)} · {selected.lines}{" "}
                 lines · SHA-256 {selected.hash.slice(0, 12)}
               </div>
@@ -545,10 +559,7 @@ export default function SourceExplorer({
                             !Number.isInteger(target)
                           )
                             return;
-                          setManualLine(target);
-                          turn(Math.floor((target - 1) / 100));
-                          setToolFeedback("At line " + target + ".");
-                          if (target === manualLine) startLine.current?.focus();
+                          jump(target);
                         }}
                       >
                         <label>
@@ -588,45 +599,58 @@ export default function SourceExplorer({
                 />
               ) : (
                 <>
-                  <div
-                    className="code-scroll"
-                    role="region"
-                    aria-label="Read-only file contents"
-                    tabIndex={0}
-                  >
-                    <pre>
-                      {lines
-                        .slice(page * 100, page * 100 + 100)
-                        .map((line, i) => (
-                          <div
-                            key={i}
-                            data-line={page * 100 + i + 1}
-                            tabIndex={-1}
-                            ref={
-                              (manualLine || range?.start_line) ===
-                              page * 100 + i + 1
-                                ? startLine
-                                : undefined
-                            }
-                            className={
-                              (
-                                manualLine
-                                  ? page * 100 + i + 1 === manualLine
-                                  : range &&
-                                    page * 100 + i + 1 >= range.start_line &&
-                                    page * 100 + i + 1 <= range.end_line
-                              )
-                                ? "selected-line"
-                                : undefined
-                            }
-                          >
-                            <span className="line-no">
-                              {page * 100 + i + 1}
-                            </span>
-                            <code>{highlight(line)}</code>
-                          </div>
-                        ))}
-                    </pre>
+                  <div className="code-frame">
+                    <div
+                      className="code-scroll"
+                      role="region"
+                      aria-label="Read-only file contents"
+                      tabIndex={0}
+                    >
+                      <pre>
+                        {lines
+                          .slice(page * 100, page * 100 + 100)
+                          .map((line, i) => (
+                            <div
+                              key={i}
+                              data-line={page * 100 + i + 1}
+                              tabIndex={-1}
+                              ref={
+                                (manualLine || range?.start_line) ===
+                                page * 100 + i + 1
+                                  ? startLine
+                                  : undefined
+                              }
+                              className={
+                                (
+                                  manualLine
+                                    ? page * 100 + i + 1 === manualLine
+                                    : range &&
+                                      page * 100 + i + 1 >= range.start_line &&
+                                      page * 100 + i + 1 <= range.end_line
+                                )
+                                  ? "selected-line"
+                                  : undefined
+                              }
+                            >
+                              <span className="line-no">
+                                {page * 100 + i + 1}
+                              </span>
+                              <code>
+                                <CodeLine tokens={line} />
+                              </code>
+                            </div>
+                          ))}
+                      </pre>
+                    </div>
+                    <Minimap
+                      lines={lines}
+                      range={
+                        manualLine
+                          ? { start_line: manualLine, end_line: manualLine }
+                          : range
+                      }
+                      go={jump}
+                    />
                   </div>
                   {pages > 1 && (
                     <div className="pager">

@@ -1,17 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CircleCheck, CircleGauge } from "lucide-react";
 import { api, type SourceFile } from "@/lib/catalog";
+import Measure, { type Measured } from "./Measure";
 
-type Finding = {
-  file_id: string;
-  path: string;
-  hash: string;
-  name: string;
-  start_line: number;
-  end_line: number;
-  rule: string;
-  observed: number;
-};
+type Finding = Measured & { file_id: string; hash: string };
 export default function QualityPanel({
   repo,
   files,
@@ -41,64 +34,77 @@ export default function QualityPanel({
     };
   }, [repo, retry, files]);
   const visible = rows?.filter((row) => !rule || row.rule === rule);
+  const count = (name: string) =>
+    rows?.filter((row) => row.rule === name).length ?? 0;
   return (
-    <section className="repo-section architecture-panel">
-      <h2>Code quality</h2>
-      <p>
-        Review parsed functions longer than 60 lines or with more than 6
-        parameters. These are review prompts based on size and signature.
-      </p>
-      <div className="explorer-tools">
+    <section className="card panel">
+      <div className="card-head">
+        <h2>
+          <CircleGauge /> Code quality{" "}
+          {rows && <small>{rows.length === 100 ? "100+" : rows.length}</small>}
+        </h2>
+        <p>
+          Parsed functions longer than 60 lines or with more than 6 parameters.
+          They are prompts for a review.
+        </p>
+      </div>
+      <div className="panel-tools">
         <select
           aria-label="Quality rule"
           value={rule}
           onChange={(e) => filter(e.target.value)}
         >
           <option value="">All rules</option>
-          <option value="length">Function length</option>
-          <option value="parameters">Parameter count</option>
+          <option value="length">Function length ({count("length")})</option>
+          <option value="parameters">
+            Parameter count ({count("parameters")})
+          </option>
         </select>
       </div>
       {error ? (
-        <p role="alert">
-          Quality evidence unavailable.{" "}
+        <div className="notice">
+          <p role="alert">Quality evidence unavailable.</p>
           <button className="button" onClick={() => reload((n) => n + 1)}>
             Retry
           </button>
-        </p>
+        </div>
       ) : !visible ? (
-        <p role="status">Loading quality evidence…</p>
+        <div
+          className="skeleton"
+          role="status"
+          aria-label="Loading quality evidence"
+        />
       ) : !visible.length ? (
-        <p>
-          No matching findings in analyzed source. Review analysis coverage in
-          Overview.
-        </p>
+        <div className="empty">
+          <CircleCheck />
+          <h3>Nothing passes a limit</h3>
+          <p>
+            No matching findings in analyzed source. Review analysis coverage in
+            Overview.
+          </p>
+        </div>
       ) : (
-        <ul className="search-results">
-          {visible.map((row, i) => {
+        <ul className="findings card-body">
+          {visible.map((row) => {
             const file = files.find(
               (f) => f.id === row.file_id && f.hash === row.hash,
             );
             return (
-              <li key={i}>
+              <li key={row.rule + row.file_id + row.start_line}>
                 <button
                   disabled={!file}
                   onClick={() => file && open(file, row)}
                 >
-                  <strong>
-                    {row.name} · {row.observed}{" "}
-                    {row.rule === "length" ? "lines" : "parameters"}
-                  </strong>
-                  <small>
-                    {row.path} · L{row.start_line}–{row.end_line}
-                  </small>
+                  <Measure finding={row} />
                 </button>
               </li>
             );
           })}
         </ul>
       )}
-      {rows?.length === 100 && <p>Showing up to 100 findings.</p>}
+      {rows?.length === 100 && (
+        <p className="card-body">Showing up to 100 findings.</p>
+      )}
     </section>
   );
 }

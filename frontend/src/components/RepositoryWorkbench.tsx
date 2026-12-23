@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import SyntaxSummary from "./SyntaxSummary";
 import type { SyntaxSummary as SyntaxData } from "@/lib/syntax";
 import RepoOverview from "./RepoOverview";
 import StatusPage from "./StatusPage";
@@ -9,14 +8,25 @@ import { Dialog } from "./Dialog";
 import { ApiError } from "@/lib/catalog";
 import {
   Archive,
+  Bot,
+  CircleGauge,
+  FileText,
+  FolderGit2,
   FolderTree,
   GitBranch,
   GitCommitHorizontal,
+  GitFork,
+  History,
+  LayoutGrid,
+  ListTodo,
   RefreshCw,
+  Settings,
+  TextSearch,
   Trash2,
 } from "lucide-react";
 import {
   active,
+  ago,
   api,
   date,
   type Detection,
@@ -37,6 +47,19 @@ const SourceExplorer = dynamic(() => import("./SourceExplorer"), {
     <div className="skeleton" role="status" aria-label="Loading explorer" />
   ),
 });
+
+const views = [
+  { name: "Overview", Icon: LayoutGrid },
+  { name: "Explorer", Icon: FolderTree },
+  { name: "Dependencies", Icon: GitFork },
+  { name: "Search", Icon: TextSearch },
+  { name: "Assistant", Icon: Bot },
+  { name: "Quality", Icon: CircleGauge },
+  { name: "Documentation", Icon: FileText },
+  { name: "Improvements", Icon: ListTodo },
+  { name: "Scan history", Icon: History },
+  { name: "Settings", Icon: Settings },
+];
 
 export default function RepositoryWorkbench({ id }: { id: string }) {
   const [repo, setRepo] = useState<Repository | null>(null),
@@ -171,31 +194,43 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
       ) : (
         <>
           <div className="repo-heading">
+            <span className="repo-badge">
+              <FolderGit2 />
+            </span>
             <div>
               <h1>{repo.name}</h1>
               {repo.description && <p>{repo.description}</p>}
+              <div className="repo-meta">
+                <span className="chip">
+                  <GitBranch /> {git?.branch || repo.branch || "Awaiting index"}
+                </span>
+                {git?.revision && (
+                  <span className="chip" title={git.revision}>
+                    <GitCommitHorizontal />
+                    <code>{git.revision.slice(0, 10)}</code>
+                  </span>
+                )}
+                <span className="chip">
+                  <span className={"state state-" + scans[0]?.state}>
+                    {repo.archived ? "Archived" : scans[0]?.state}
+                  </span>
+                </span>
+                {repo.last_scan_at && (
+                  <span className="chip" title={date(repo.last_scan_at)}>
+                    Indexed {ago(repo.last_scan_at)}
+                  </span>
+                )}
+                {git?.remote && <span className="chip">{git.remote}</span>}
+              </div>
             </div>
             <button
               className="button primary"
               disabled={busy || running || repo.archived}
               onClick={() => action("/scans", "POST")}
             >
-              <RefreshCw size={15} /> Refresh index
+              <RefreshCw className={running ? "spin" : undefined} /> Refresh
+              index
             </button>
-          </div>
-          <div className="repo-meta">
-            <span>
-              <GitBranch size={14} />{" "}
-              {git?.branch || repo.branch || "Awaiting index"}
-            </span>
-            {git?.revision && (
-              <span title={git.revision}>
-                <GitCommitHorizontal size={15} />
-                {git.revision.slice(0, 10)}
-              </span>
-            )}
-            <span>{repo.archived ? "Archived" : scans[0]?.state}</span>
-            {git?.remote && <span>{git.remote}</span>}
           </div>
           {running && (
             <div role="status" className="notice">
@@ -218,27 +253,20 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
             </div>
           )}
           <nav className="repo-tabs" aria-label="Repository views">
-            {[
-              "Overview",
-              "Explorer",
-              "Dependencies",
-              "Search",
-              "Assistant",
-              "Quality",
-              "Documentation",
-              "Improvements",
-              "Scan history",
-              "Settings",
-            ].map((t) => (
+            {views.map(({ name, Icon }) => (
               <button
-                key={t}
-                aria-current={t === tab ? "page" : undefined}
-                onClick={() => {
-                  if (t === "Search") markSearchVisited(true);
-                  view(t);
+                key={name}
+                aria-current={name === tab ? "page" : undefined}
+                onClick={(event) => {
+                  if (name === "Search") markSearchVisited(true);
+                  view(name);
+                  event.currentTarget.scrollIntoView({
+                    block: "nearest",
+                    inline: "center",
+                  });
                 }}
               >
-                {t}
+                <Icon aria-hidden="true" /> {name}
               </button>
             ))}
           </nav>
@@ -255,7 +283,13 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
             />
           )}
           {visitedSearch && (
-            <CodeSearch key={id} repo={id} files={files} open={open} visible={tab === "Search"} />
+            <CodeSearch
+              key={id}
+              repo={id}
+              files={files}
+              open={open}
+              visible={tab === "Search"}
+            />
           )}
           {tab === "Assistant" && (
             <AssistantPanel repo={id} files={files} open={open} />
@@ -275,7 +309,7 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
           )}
           {tab === "Overview" &&
             (!stats ? (
-              <div className="empty">
+              <div className="empty card">
                 <FolderTree />
                 <h3>Awaiting a completed index</h3>
                 <p>Scan history records progress and any errors.</p>
@@ -286,63 +320,113 @@ export default function RepositoryWorkbench({ id }: { id: string }) {
                 files={files}
                 tech={tech}
                 git={git}
+                syntax={syntax}
                 open={open}
               />
             ))}
-          {tab === "Overview" && syntax && <SyntaxSummary data={syntax} />}
           {tab === "Scan history" && (
-            <section className="repo-section">
-              <h2>Indexing history</h2>
-              {scans.map((s) => (
-                <article className="scan-row" key={s.id}>
-                  <strong>{s.state}</strong>
-                  <span>{date(s.started_at)}</span>
-                  <small>
-                    {s.visited} visited · {s.indexed} indexed
-                  </small>
-                  <p>
-                    {s.error ||
-                      `${s.added} added · ${s.modified} modified · ${s.deleted} deleted · ${s.unchanged} unchanged`}
-                  </p>
-                </article>
-              ))}
+            <section className="card panel">
+              <div className="card-head">
+                <h2>
+                  <History /> Indexing history <small>{scans.length}</small>
+                </h2>
+                <p>The last 30 scans of this repository</p>
+              </div>
+              <ol className="timeline scans card-body">
+                {scans.map((s) => (
+                  <li key={s.id} data-state={s.state}>
+                    <div>
+                      <strong className={"state state-" + s.state}>
+                        {s.state}
+                      </strong>
+                      <small title={date(s.started_at)}>
+                        {ago(s.started_at)} · {s.visited} visited · {s.indexed}{" "}
+                        indexed
+                      </small>
+                    </div>
+                    {s.error ? (
+                      <p>{s.error}</p>
+                    ) : (
+                      <ul className="changes" aria-label="Changed files">
+                        <li data-change={s.added > 0 ? "added" : undefined}>
+                          {s.added} added
+                        </li>
+                        <li
+                          data-change={s.modified > 0 ? "modified" : undefined}
+                        >
+                          {s.modified} modified
+                        </li>
+                        <li data-change={s.deleted > 0 ? "deleted" : undefined}>
+                          {s.deleted} deleted
+                        </li>
+                        <li>{s.unchanged} unchanged</li>
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              {!scans.length && (
+                <p className="card-body">No scan has been recorded yet.</p>
+              )}
             </section>
           )}
           {tab === "Settings" && (
-            <section className="repo-section">
-              <h2>Repository settings</h2>
-              <dl className="settings">
-                {Object.entries({
-                  Location: repo.root,
-                  Imported: date(repo.imported_at),
-                  "Last successful scan": date(repo.last_scan_at),
-                  "Latest commit": git?.revision || "Unborn or unavailable",
-                }).map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
+            <section className="card panel">
+              <div className="card-head">
+                <h2>
+                  <Settings /> Repository settings
+                </h2>
+              </div>
+              <div className="card-body">
+                <dl className="settings">
+                  {Object.entries({
+                    Location: repo.root,
+                    Imported: date(repo.imported_at),
+                    "Last successful scan": date(repo.last_scan_at),
+                    "Latest commit": git?.revision || "Unborn or unavailable",
+                  }).map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="setting-action">
+                  <div>
+                    <h3>{repo.archived ? "Restore" : "Archive"} this entry</h3>
+                    <p>
+                      An archived repository keeps its history. Source previews
+                      and scans stay off until you restore it.
+                    </p>
                   </div>
-                ))}
-              </dl>
-              <div className="hero-actions">
-                <button
-                  className="button"
-                  disabled={running || busy}
-                  onClick={() =>
-                    action("", "PATCH", { archived: !repo.archived })
-                  }
-                >
-                  <Archive size={15} />
-                  {repo.archived ? "Restore" : "Archive"}
-                </button>
-                <button
-                  className="button"
-                  disabled={running || busy}
-                  onClick={() => confirm(true)}
-                >
-                  <Trash2 size={15} />
-                  Remove from catalog
-                </button>
+                  <button
+                    className="button"
+                    disabled={running || busy}
+                    onClick={() =>
+                      action("", "PATCH", { archived: !repo.archived })
+                    }
+                  >
+                    <Archive />
+                    {repo.archived ? "Restore" : "Archive"}
+                  </button>
+                </div>
+                <div className="setting-action">
+                  <div>
+                    <h3>Forget this repository</h3>
+                    <p>
+                      Deletes its index, tasks and conversations from the
+                      catalog. The files stay on disk.
+                    </p>
+                  </div>
+                  <button
+                    className="button danger"
+                    disabled={running || busy}
+                    onClick={() => confirm(true)}
+                  >
+                    <Trash2 />
+                    Remove from catalog
+                  </button>
+                </div>
               </div>
               {remove && (
                 <Dialog

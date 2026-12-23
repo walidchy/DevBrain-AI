@@ -2,7 +2,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  FolderGit2,
+  LockKeyhole,
+  Plus,
+} from "lucide-react";
 import { api, type Repository } from "@/lib/catalog";
 import { useWorkspace } from "./WorkspaceData";
 import { Dialog } from "./Dialog";
@@ -44,9 +51,12 @@ export default function RepositoryLibrary() {
     }
   }
   return (
-    <section id="repositories" className="catalog">
-      <div className="panel-title">
-        <h2>Repositories {items && <small>{items.length}</small>}</h2>
+    <section id="repositories" className="catalog card">
+      <div className="card-head">
+        <h2>
+          <FolderGit2 /> {onRepositoryPage ? "Catalog" : "Repositories"}{" "}
+          {items && <small>{items.length}</small>}
+        </h2>
         {items && (
           <button
             className="button primary"
@@ -71,7 +81,7 @@ export default function RepositoryLibrary() {
           <div className="lock-symbol">
             <LockKeyhole />
           </div>
-          <div>
+          <div className="unlock-copy">
             <h3>Unlock local workspace</h3>
             <p>
               Sign in through the Windows launcher to keep repository names and
@@ -116,7 +126,7 @@ export default function RepositoryLibrary() {
               >
                 {showKey ? <EyeOff /> : <Eye />}
               </button>
-              <button className="button" disabled={busy}>
+              <button className="button primary" disabled={busy}>
                 Unlock
               </button>
             </form>
@@ -128,6 +138,7 @@ export default function RepositoryLibrary() {
           <CatalogTable items={items} />
         ) : (
           <div className="empty">
+            <FolderGit2 />
             <h3>No repositories connected</h3>
             <p>Import a local Git directory to create its first index.</p>
             <Link className="text-link" href="/roadmap#milestone-2">

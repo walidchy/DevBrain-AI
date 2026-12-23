@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import RepositoryLibrary from "@/components/RepositoryLibrary";
+export const metadata: Metadata = { title: "Repositories" };
 
 export default function RepositoryPage() {
   return (

@@ -265,7 +265,9 @@ test("authorize a disposable repository, inspect source, refresh, recover and re
     await expect(page.getByRole("button", { name: "Copy code" })).toBeEnabled();
     await page.getByLabel("Search filenames").fill("");
     await page.getByLabel("Filter by language").selectOption("");
-    await page.getByRole("button", { name: "src", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "src", exact: true }),
+    ).toHaveAttribute("aria-expanded", "true");
     await page.emulateMedia({ colorScheme: "light" });
     await screenshot("source-explorer");
     await page.keyboard.press("Alt+s");

@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  FileCode2,
+  Search,
+  SearchX,
+  TextSearch,
+} from "lucide-react";
 import { api, type SourceFile } from "@/lib/catalog";
+import FilePath from "./FilePath";
 
 type Match = {
   file_id: string;
@@ -30,7 +37,10 @@ export default function CodeSearch({
   const [submitted, remember] = useState("");
   const openedResult = useRef<HTMLButtonElement>(null);
   const keywords = useRef<HTMLInputElement>(null);
-  const filesById = useMemo(() => new Map(files.map((file) => [file.id, file])), [files]);
+  const filesById = useMemo(
+    () => new Map(files.map((file) => [file.id, file])),
+    [files],
+  );
 
   useEffect(() => {
     if (!visible || !openedResult.current) return;
@@ -65,12 +75,16 @@ export default function CodeSearch({
     await run(params.toString());
   }
   return (
-    <section className="repo-section architecture-panel" hidden={!visible}>
-      <h2>Search source</h2>
-      <p>
-        Find words and code identifiers in indexed source. Open a result to
-        verify its line range.
-      </p>
+    <section className="card panel" hidden={!visible}>
+      <div className="card-head">
+        <h2>
+          <TextSearch /> Search source
+        </h2>
+        <p>
+          Words and identifiers in indexed source, ranked by PostgreSQL. A
+          result opens its line range.
+        </p>
+      </div>
       <form className="code-search" onSubmit={search}>
         <label>
           Keywords
@@ -96,50 +110,81 @@ export default function CodeSearch({
           </select>
         </label>
         <button type="submit" className="button primary" disabled={busy}>
-          <Search size={16} />
-          Search
+          <Search /> Search
         </button>
       </form>
-      {busy && <p role="status">Searching indexed text…</p>}
+      {busy && (
+        <div
+          className="skeleton"
+          role="status"
+          aria-label="Searching indexed text"
+        />
+      )}
       {failed && (
-        <div className="notice search-notice">
+        <div className="notice">
           <p role="alert">Source search could not load.</p>
-          <button type="button" className="button" onClick={() => void run(submitted)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => void run(submitted)}
+          >
             Retry last search
           </button>
         </div>
       )}
+      {!matches && !busy && !failed && (
+        <div className="empty">
+          <TextSearch />
+          <h3>Search {files.length.toLocaleString("en")} indexed files</h3>
+          <p>
+            Camel case and underscores count as separate words, so “latest
+            sensor” also finds latestBySensor.
+          </p>
+        </div>
+      )}
       {matches && !matches.length && (
-        <p role="status">
-          No matching source ranges. Adjust your keywords or refresh the index.
-        </p>
+        <div className="empty" role="status">
+          <SearchX />
+          <h3>No matching source ranges</h3>
+          <p>Adjust your keywords or refresh the index.</p>
+        </div>
       )}
       {matches && matches.length > 0 && (
-        <ul className="search-results">
-          {matches.map((hit) => {
-            const file = filesById.get(hit.file_id);
-            const current = file?.hash === hit.hash;
-            return (
-              <li key={hit.file_id + ":" + hit.start_line}>
-                <button
-                  type="button"
-                  disabled={!current}
-                  onClick={(event) => {
-                    if (!file || !current) return;
-                    openedResult.current = event.currentTarget;
-                    open(file, hit);
-                  }}
-                >
-                  <strong>{hit.path}</strong>
-                  <small>
-                    {hit.language} · L{hit.start_line}–{hit.end_line}
-                    {!current && " · Source version changed"}
-                  </small>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <p className="result-count" role="status">
+            {matches.length === 40 ? "First 40" : matches.length}{" "}
+            {matches.length === 1 ? "passage" : "passages"}, best match first
+          </p>
+          <ol className="search-results">
+            {matches.map((hit) => {
+              const file = filesById.get(hit.file_id);
+              const current = file?.hash === hit.hash;
+              return (
+                <li key={hit.file_id + ":" + hit.start_line}>
+                  <button
+                    type="button"
+                    disabled={!current}
+                    onClick={(event) => {
+                      if (!file || !current) return;
+                      openedResult.current = event.currentTarget;
+                      open(file, hit);
+                    }}
+                  >
+                    <FileCode2 />
+                    <span>
+                      <FilePath path={hit.path} />
+                      <small>
+                        {hit.language} · L{hit.start_line}–{hit.end_line}
+                        {!current && " · Source version changed"}
+                      </small>
+                    </span>
+                    <ArrowUpRight />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
     </section>
   );

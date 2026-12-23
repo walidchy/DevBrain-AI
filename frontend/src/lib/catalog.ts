@@ -85,5 +85,20 @@ export const size = (bytes: number) =>
       : bytes + " B";
 export const date = (value: string | null) =>
   value ? new Date(value).toLocaleString() : "Awaiting scan";
+const units: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["day", 86400],
+  ["hour", 3600],
+  ["minute", 60],
+];
+/** "5 minutes ago". Pair it with `date` in a title for the exact time. */
+export function ago(value: string | null) {
+  if (!value) return "Awaiting scan";
+  const seconds = (Date.parse(value) - Date.now()) / 1000;
+  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  for (const [unit, length] of units)
+    if (Math.abs(seconds) >= length)
+      return format.format(Math.round(seconds / length), unit);
+  return "just now";
+}
 export const active = (state: string) =>
   state === "Scanning" || state === "Pending";

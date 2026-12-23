@@ -37,8 +37,7 @@ export default function SymbolPanel({
             if (current) found(list);
           })
           .catch(() => {
-            if (current)
-              fail("Symbol search could not load.");
+            if (current) fail("Symbol search could not load.");
           });
     }, 160);
     return () => {
