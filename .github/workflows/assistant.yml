@@ -50,6 +50,7 @@ jobs:
       - name: Install the local models
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
           curl --retry 20 --retry-delay 1 --retry-all-errors --fail --silent http://127.0.0.1:11434/api/version
           ollama pull qwen2.5-coder:1.5b
           ollama pull qwen3-embedding:0.6b
