@@ -3,7 +3,7 @@
   "branch": "main",
   "stats": {
     "files": 41,
-    "lines": 1170,
+    "lines": 1130,
     "bytes": 31906,
     "languages": {
       "YAML": 2,
@@ -21,7 +21,7 @@
       "tests": true,
       "configuration": true
     },
-    "source_lines": 1053
+    "source_lines": 1021
   },
   "stack": [
     {
@@ -77,217 +77,220 @@
     "interfaces": 12,
     "functions": 52,
     "imports": 92,
-    "languages": ["Python", "TypeScript"]
+    "languages": [
+      "Python",
+      "TypeScript"
+    ]
   },
   "files": [
     {
       "path": ".github/workflows/check.yml",
       "language": "YAML",
-      "lines": 13,
+      "lines": 12,
       "size": 303
     },
     {
       "path": "README.md",
       "language": "Markdown",
-      "lines": 28,
+      "lines": 27,
       "size": 836
     },
     {
       "path": "compose.yaml",
       "language": "YAML",
-      "lines": 11,
+      "lines": 10,
       "size": 231
     },
     {
       "path": "docs/calibration.md",
       "language": "Markdown",
-      "lines": 12,
+      "lines": 11,
       "size": 385
     },
     {
       "path": "docs/frames.md",
       "language": "Markdown",
-      "lines": 13,
+      "lines": 12,
       "size": 323
     },
     {
       "path": "migrations/001_readings.sql",
       "language": "SQL",
-      "lines": 18,
+      "lines": 17,
       "size": 507
     },
     {
       "path": "migrations/002_sessions.sql",
       "language": "SQL",
-      "lines": 8,
+      "lines": 7,
       "size": 204
     },
     {
       "path": "package.json",
       "language": "JSON",
-      "lines": 22,
+      "lines": 21,
       "size": 478
     },
     {
       "path": "src/aggregate.ts",
       "language": "TypeScript",
-      "lines": 31,
+      "lines": 30,
       "size": 956
     },
     {
       "path": "src/anomaly.ts",
       "language": "TypeScript",
-      "lines": 36,
+      "lines": 35,
       "size": 1095
     },
     {
       "path": "src/calibration.ts",
       "language": "TypeScript",
-      "lines": 19,
+      "lines": 18,
       "size": 561
     },
     {
       "path": "src/checksum.ts",
       "language": "TypeScript",
-      "lines": 11,
+      "lines": 10,
       "size": 373
     },
     {
       "path": "src/index.ts",
       "language": "TypeScript",
-      "lines": 7,
+      "lines": 6,
       "size": 333
     },
     {
       "path": "src/parser.ts",
       "language": "TypeScript",
-      "lines": 109,
+      "lines": 108,
       "size": 2738
     },
     {
       "path": "src/report.ts",
       "language": "TypeScript",
-      "lines": 40,
+      "lines": 39,
       "size": 1312
     },
     {
       "path": "src/sensors.ts",
       "language": "TypeScript",
-      "lines": 31,
+      "lines": 30,
       "size": 614
     },
     {
       "path": "src/server/handlers.ts",
       "language": "TypeScript",
-      "lines": 54,
+      "lines": 53,
       "size": 1454
     },
     {
       "path": "src/server/index.ts",
       "language": "TypeScript",
-      "lines": 15,
+      "lines": 14,
       "size": 555
     },
     {
       "path": "src/server/router.ts",
       "language": "TypeScript",
-      "lines": 49,
+      "lines": 48,
       "size": 1461
     },
     {
       "path": "src/server/session.ts",
       "language": "TypeScript",
-      "lines": 64,
+      "lines": 63,
       "size": 1550
     },
     {
       "path": "src/store/ledger.ts",
       "language": "TypeScript",
-      "lines": 8,
+      "lines": 7,
       "size": 260
     },
     {
       "path": "src/store/memory.ts",
       "language": "TypeScript",
-      "lines": 22,
+      "lines": 21,
       "size": 714
     },
     {
       "path": "src/store/postgres.ts",
       "language": "TypeScript",
-      "lines": 56,
+      "lines": 55,
       "size": 1622
     },
     {
       "path": "src/types.ts",
       "language": "TypeScript",
-      "lines": 37,
+      "lines": 36,
       "size": 556
     },
     {
       "path": "src/ui/Dial.tsx",
       "language": "TypeScript",
-      "lines": 32,
+      "lines": 31,
       "size": 1042
     },
     {
       "path": "src/ui/Timeline.tsx",
       "language": "TypeScript",
-      "lines": 49,
+      "lines": 48,
       "size": 1380
     },
     {
       "path": "src/ui/theme.css",
       "language": "CSS",
-      "lines": 35,
+      "lines": 34,
       "size": 510
     },
     {
       "path": "src/units.ts",
       "language": "TypeScript",
-      "lines": 25,
+      "lines": 24,
       "size": 554
     },
     {
       "path": "src/window.ts",
       "language": "TypeScript",
-      "lines": 26,
+      "lines": 25,
       "size": 670
     },
     {
       "path": "tests/anomaly.test.ts",
       "language": "TypeScript",
-      "lines": 17,
+      "lines": 16,
       "size": 550
     },
     {
       "path": "tests/parser.test.ts",
       "language": "TypeScript",
-      "lines": 29,
+      "lines": 28,
       "size": 1056
     },
     {
       "path": "tests/readings.ts",
       "language": "TypeScript",
-      "lines": 18,
+      "lines": 17,
       "size": 626
     },
     {
       "path": "tests/report.test.ts",
       "language": "TypeScript",
-      "lines": 18,
+      "lines": 17,
       "size": 643
     },
     {
       "path": "tests/session.test.ts",
       "language": "TypeScript",
-      "lines": 23,
+      "lines": 22,
       "size": 680
     },
     {
       "path": "tests/test_frames.py",
       "language": "Python",
-      "lines": 22,
+      "lines": 21,
       "size": 637
     },
     {
@@ -299,31 +302,31 @@
     {
       "path": "tools/calibration.py",
       "language": "Python",
-      "lines": 15,
+      "lines": 14,
       "size": 388
     },
     {
       "path": "tools/frames.py",
       "language": "Python",
-      "lines": 25,
+      "lines": 24,
       "size": 639
     },
     {
       "path": "tools/import_readings.py",
       "language": "Python",
-      "lines": 104,
+      "lines": 103,
       "size": 2748
     },
     {
       "path": "tools/requirements.txt",
       "language": "Text",
-      "lines": 2,
+      "lines": 1,
       "size": 15
     },
     {
       "path": "tsconfig.json",
       "language": "JSON",
-      "lines": 16,
+      "lines": 15,
       "size": 347
     }
   ],
@@ -334,7 +337,9 @@
       "module": "./types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Reading"]
+      "names": [
+        "Reading"
+      ]
     },
     {
       "from": "src/anomaly.ts",
@@ -342,7 +347,9 @@
       "module": "./aggregate.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["median"]
+      "names": [
+        "median"
+      ]
     },
     {
       "from": "src/anomaly.ts",
@@ -350,7 +357,10 @@
       "module": "./types.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["Anomaly", "Reading"]
+      "names": [
+        "Anomaly",
+        "Reading"
+      ]
     },
     {
       "from": "src/anomaly.ts",
@@ -358,7 +368,9 @@
       "module": "./window.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["SlidingWindow"]
+      "names": [
+        "SlidingWindow"
+      ]
     },
     {
       "from": "src/calibration.ts",
@@ -366,7 +378,11 @@
       "module": "./types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Calibration", "Reading", "Sensor"]
+      "names": [
+        "Calibration",
+        "Reading",
+        "Sensor"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -374,7 +390,11 @@
       "module": "./aggregate.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["latestBySensor", "mean", "median"]
+      "names": [
+        "latestBySensor",
+        "mean",
+        "median"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -382,7 +402,9 @@
       "module": "./anomaly.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["findAnomalies"]
+      "names": [
+        "findAnomalies"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -390,7 +412,9 @@
       "module": "./calibration.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["calibrate"]
+      "names": [
+        "calibrate"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -398,7 +422,10 @@
       "module": "./parser.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["parseBatch", "parseFrame"]
+      "names": [
+        "parseBatch",
+        "parseFrame"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -406,7 +433,10 @@
       "module": "./report.ts",
       "line": 5,
       "state": "confirmed",
-      "names": ["summarize", "toText"]
+      "names": [
+        "summarize",
+        "toText"
+      ]
     },
     {
       "from": "src/index.ts",
@@ -414,7 +444,12 @@
       "module": "./types.ts",
       "line": 6,
       "state": "confirmed",
-      "names": ["Anomaly", "Reading", "Sensor", "SensorSummary"]
+      "names": [
+        "Anomaly",
+        "Reading",
+        "Sensor",
+        "SensorSummary"
+      ]
     },
     {
       "from": "src/parser.ts",
@@ -422,7 +457,9 @@
       "module": "./checksum.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["verify"]
+      "names": [
+        "verify"
+      ]
     },
     {
       "from": "src/parser.ts",
@@ -430,7 +467,10 @@
       "module": "./types.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["Reading", "Unit"]
+      "names": [
+        "Reading",
+        "Unit"
+      ]
     },
     {
       "from": "src/parser.ts",
@@ -438,7 +478,9 @@
       "module": "./units.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["isUnit"]
+      "names": [
+        "isUnit"
+      ]
     },
     {
       "from": "src/report.ts",
@@ -446,7 +488,11 @@
       "module": "./aggregate.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["groupBySensor", "latestBySensor", "mean"]
+      "names": [
+        "groupBySensor",
+        "latestBySensor",
+        "mean"
+      ]
     },
     {
       "from": "src/report.ts",
@@ -454,7 +500,9 @@
       "module": "./anomaly.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["findAnomalies"]
+      "names": [
+        "findAnomalies"
+      ]
     },
     {
       "from": "src/report.ts",
@@ -462,7 +510,9 @@
       "module": "./calibration.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["calibrateAll"]
+      "names": [
+        "calibrateAll"
+      ]
     },
     {
       "from": "src/report.ts",
@@ -470,7 +520,11 @@
       "module": "./types.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["Reading", "Sensor", "SensorSummary"]
+      "names": [
+        "Reading",
+        "Sensor",
+        "SensorSummary"
+      ]
     },
     {
       "from": "src/report.ts",
@@ -478,7 +532,9 @@
       "module": "./units.ts",
       "line": 5,
       "state": "confirmed",
-      "names": ["format"]
+      "names": [
+        "format"
+      ]
     },
     {
       "from": "src/sensors.ts",
@@ -486,7 +542,9 @@
       "module": "./types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Sensor"]
+      "names": [
+        "Sensor"
+      ]
     },
     {
       "from": "src/server/handlers.ts",
@@ -494,7 +552,9 @@
       "module": "../parser.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["parseBatch"]
+      "names": [
+        "parseBatch"
+      ]
     },
     {
       "from": "src/server/handlers.ts",
@@ -502,7 +562,9 @@
       "module": "../report.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["summarize"]
+      "names": [
+        "summarize"
+      ]
     },
     {
       "from": "src/server/handlers.ts",
@@ -510,7 +572,9 @@
       "module": "../store/ledger.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["Ledger"]
+      "names": [
+        "Ledger"
+      ]
     },
     {
       "from": "src/server/handlers.ts",
@@ -518,7 +582,9 @@
       "module": "../types.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["Sensor"]
+      "names": [
+        "Sensor"
+      ]
     },
     {
       "from": "src/server/handlers.ts",
@@ -526,7 +592,10 @@
       "module": "./router.ts",
       "line": 5,
       "state": "confirmed",
-      "names": ["Route", "send"]
+      "names": [
+        "Route",
+        "send"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -534,7 +603,9 @@
       "module": "node:http",
       "line": 1,
       "state": "external",
-      "names": ["createServer"]
+      "names": [
+        "createServer"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -542,7 +613,9 @@
       "module": "../sensors.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["sensors"]
+      "names": [
+        "sensors"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -550,7 +623,9 @@
       "module": "../store/memory.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["MemoryLedger"]
+      "names": [
+        "MemoryLedger"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -558,7 +633,9 @@
       "module": "./handlers.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["ledgerRoutes"]
+      "names": [
+        "ledgerRoutes"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -566,7 +643,9 @@
       "module": "./router.ts",
       "line": 5,
       "state": "confirmed",
-      "names": ["createRouter"]
+      "names": [
+        "createRouter"
+      ]
     },
     {
       "from": "src/server/index.ts",
@@ -574,7 +653,9 @@
       "module": "./session.ts",
       "line": 6,
       "state": "confirmed",
-      "names": ["SessionStore"]
+      "names": [
+        "SessionStore"
+      ]
     },
     {
       "from": "src/server/router.ts",
@@ -582,7 +663,10 @@
       "module": "node:http",
       "line": 1,
       "state": "external",
-      "names": ["IncomingMessage", "ServerResponse"]
+      "names": [
+        "IncomingMessage",
+        "ServerResponse"
+      ]
     },
     {
       "from": "src/server/router.ts",
@@ -590,7 +674,11 @@
       "module": "./session.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["readCookie", "Session", "SessionStore"]
+      "names": [
+        "Session",
+        "SessionStore",
+        "readCookie"
+      ]
     },
     {
       "from": "src/server/session.ts",
@@ -598,7 +686,10 @@
       "module": "node:crypto",
       "line": 1,
       "state": "external",
-      "names": ["createHash", "randomBytes"]
+      "names": [
+        "createHash",
+        "randomBytes"
+      ]
     },
     {
       "from": "src/store/ledger.ts",
@@ -606,7 +697,9 @@
       "module": "../types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Reading"]
+      "names": [
+        "Reading"
+      ]
     },
     {
       "from": "src/store/memory.ts",
@@ -614,7 +707,9 @@
       "module": "../types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Reading"]
+      "names": [
+        "Reading"
+      ]
     },
     {
       "from": "src/store/memory.ts",
@@ -622,7 +717,9 @@
       "module": "./ledger.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["Ledger"]
+      "names": [
+        "Ledger"
+      ]
     },
     {
       "from": "src/store/postgres.ts",
@@ -630,7 +727,10 @@
       "module": "../types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Reading", "Unit"]
+      "names": [
+        "Reading",
+        "Unit"
+      ]
     },
     {
       "from": "src/store/postgres.ts",
@@ -638,7 +738,9 @@
       "module": "./ledger.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["Ledger"]
+      "names": [
+        "Ledger"
+      ]
     },
     {
       "from": "src/ui/Dial.tsx",
@@ -646,7 +748,9 @@
       "module": "../types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["SensorSummary"]
+      "names": [
+        "SensorSummary"
+      ]
     },
     {
       "from": "src/ui/Dial.tsx",
@@ -654,7 +758,9 @@
       "module": "../units.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["format"]
+      "names": [
+        "format"
+      ]
     },
     {
       "from": "src/ui/Timeline.tsx",
@@ -662,7 +768,10 @@
       "module": "../types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Anomaly", "Reading"]
+      "names": [
+        "Anomaly",
+        "Reading"
+      ]
     },
     {
       "from": "src/units.ts",
@@ -670,7 +779,9 @@
       "module": "./types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Unit"]
+      "names": [
+        "Unit"
+      ]
     },
     {
       "from": "src/window.ts",
@@ -678,7 +789,9 @@
       "module": "./types.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["Reading"]
+      "names": [
+        "Reading"
+      ]
     },
     {
       "from": "tests/anomaly.test.ts",
@@ -686,7 +799,9 @@
       "module": "node:assert/strict",
       "line": 1,
       "state": "external",
-      "names": ["default"]
+      "names": [
+        "default"
+      ]
     },
     {
       "from": "tests/anomaly.test.ts",
@@ -694,7 +809,9 @@
       "module": "node:test",
       "line": 2,
       "state": "external",
-      "names": ["test"]
+      "names": [
+        "test"
+      ]
     },
     {
       "from": "tests/anomaly.test.ts",
@@ -702,7 +819,9 @@
       "module": "../src/anomaly.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["findAnomalies"]
+      "names": [
+        "findAnomalies"
+      ]
     },
     {
       "from": "tests/anomaly.test.ts",
@@ -710,7 +829,9 @@
       "module": "./readings.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["sampleDay"]
+      "names": [
+        "sampleDay"
+      ]
     },
     {
       "from": "tests/parser.test.ts",
@@ -718,7 +839,9 @@
       "module": "node:assert/strict",
       "line": 1,
       "state": "external",
-      "names": ["default"]
+      "names": [
+        "default"
+      ]
     },
     {
       "from": "tests/parser.test.ts",
@@ -726,7 +849,9 @@
       "module": "node:test",
       "line": 2,
       "state": "external",
-      "names": ["test"]
+      "names": [
+        "test"
+      ]
     },
     {
       "from": "tests/parser.test.ts",
@@ -734,7 +859,10 @@
       "module": "../src/parser.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["parseBatch", "parseFrame"]
+      "names": [
+        "parseBatch",
+        "parseFrame"
+      ]
     },
     {
       "from": "tests/parser.test.ts",
@@ -742,7 +870,10 @@
       "module": "./readings.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["sampleDay", "toFrame"]
+      "names": [
+        "sampleDay",
+        "toFrame"
+      ]
     },
     {
       "from": "tests/readings.ts",
@@ -750,7 +881,9 @@
       "module": "../src/checksum.ts",
       "line": 1,
       "state": "confirmed",
-      "names": ["checksum"]
+      "names": [
+        "checksum"
+      ]
     },
     {
       "from": "tests/readings.ts",
@@ -758,7 +891,9 @@
       "module": "../src/types.ts",
       "line": 2,
       "state": "confirmed",
-      "names": ["Reading"]
+      "names": [
+        "Reading"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -766,7 +901,9 @@
       "module": "node:assert/strict",
       "line": 1,
       "state": "external",
-      "names": ["default"]
+      "names": [
+        "default"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -774,7 +911,9 @@
       "module": "node:test",
       "line": 2,
       "state": "external",
-      "names": ["test"]
+      "names": [
+        "test"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -782,7 +921,9 @@
       "module": "../src/calibration.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["calibrate"]
+      "names": [
+        "calibrate"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -790,7 +931,10 @@
       "module": "../src/report.ts",
       "line": 4,
       "state": "confirmed",
-      "names": ["summarize", "toText"]
+      "names": [
+        "summarize",
+        "toText"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -798,7 +942,9 @@
       "module": "../src/sensors.ts",
       "line": 5,
       "state": "confirmed",
-      "names": ["sensors"]
+      "names": [
+        "sensors"
+      ]
     },
     {
       "from": "tests/report.test.ts",
@@ -806,7 +952,9 @@
       "module": "./readings.ts",
       "line": 6,
       "state": "confirmed",
-      "names": ["sampleDay"]
+      "names": [
+        "sampleDay"
+      ]
     },
     {
       "from": "tests/session.test.ts",
@@ -814,7 +962,9 @@
       "module": "node:assert/strict",
       "line": 1,
       "state": "external",
-      "names": ["default"]
+      "names": [
+        "default"
+      ]
     },
     {
       "from": "tests/session.test.ts",
@@ -822,7 +972,9 @@
       "module": "node:test",
       "line": 2,
       "state": "external",
-      "names": ["test"]
+      "names": [
+        "test"
+      ]
     },
     {
       "from": "tests/session.test.ts",
@@ -830,7 +982,11 @@
       "module": "../src/server/session.ts",
       "line": 3,
       "state": "confirmed",
-      "names": ["readCookie", "sessionCookie", "SessionStore"]
+      "names": [
+        "SessionStore",
+        "readCookie",
+        "sessionCookie"
+      ]
     },
     {
       "from": "tests/test_frames.py",
@@ -838,7 +994,9 @@
       "module": null,
       "line": 1,
       "state": "unresolved",
-      "names": ["unittest"]
+      "names": [
+        "unittest"
+      ]
     },
     {
       "from": "tests/test_frames.py",
@@ -846,7 +1004,10 @@
       "module": "tools.calibration",
       "line": 3,
       "state": "unresolved",
-      "names": ["Calibration", "calibrate"]
+      "names": [
+        "Calibration",
+        "calibrate"
+      ]
     },
     {
       "from": "tests/test_frames.py",
@@ -854,7 +1015,10 @@
       "module": "tools.frames",
       "line": 4,
       "state": "unresolved",
-      "names": ["checksum", "parse"]
+      "names": [
+        "checksum",
+        "parse"
+      ]
     },
     {
       "from": "tools/calibration.py",
@@ -862,7 +1026,9 @@
       "module": "dataclasses",
       "line": 3,
       "state": "unresolved",
-      "names": ["dataclass"]
+      "names": [
+        "dataclass"
+      ]
     },
     {
       "from": "tools/frames.py",
@@ -870,7 +1036,9 @@
       "module": "dataclasses",
       "line": 3,
       "state": "unresolved",
-      "names": ["dataclass"]
+      "names": [
+        "dataclass"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -878,7 +1046,9 @@
       "module": null,
       "line": 3,
       "state": "unresolved",
-      "names": ["argparse"]
+      "names": [
+        "argparse"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -886,7 +1056,9 @@
       "module": null,
       "line": 4,
       "state": "unresolved",
-      "names": ["sys"]
+      "names": [
+        "sys"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -894,7 +1066,9 @@
       "module": "collections",
       "line": 5,
       "state": "unresolved",
-      "names": ["Counter"]
+      "names": [
+        "Counter"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -902,7 +1076,9 @@
       "module": "pathlib",
       "line": 6,
       "state": "unresolved",
-      "names": ["Path"]
+      "names": [
+        "Path"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -910,7 +1086,10 @@
       "module": ".calibration",
       "line": 8,
       "state": "heuristic",
-      "names": ["Calibration", "calibrate"]
+      "names": [
+        "Calibration",
+        "calibrate"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -918,7 +1097,9 @@
       "module": ".frames",
       "line": 9,
       "state": "heuristic",
-      "names": ["parse"]
+      "names": [
+        "parse"
+      ]
     },
     {
       "from": "tools/import_readings.py",
@@ -926,7 +1107,9 @@
       "module": null,
       "line": 90,
       "state": "unresolved",
-      "names": ["psycopg"]
+      "names": [
+        "psycopg"
+      ]
     }
   ],
   "outline": {

@@ -65,6 +65,8 @@ async function record(session: APIRequestContext, repository: string) {
           names: [edge.name],
         });
     }
+    // Names on one line come back in no particular order.
+    for (const edge of seen.values()) edge.names.sort();
     edges.push(...seen.values());
     if (/^(src\/.*\.tsx?|package\.json)$/.test(file.path))
       contents[file.path] = (
