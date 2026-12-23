@@ -46,7 +46,7 @@ Inspect how the bootstrap script uses `format('%L', ...)` inside the role creati
 
 ### 5. Understand the visual system
 
-Read [globals.css](frontend/src/app/globals.css), [StackFigure.tsx](frontend/src/components/StackFigure.tsx) and [ThemeToggle.tsx](frontend/src/components/ThemeToggle.tsx). CSS custom properties name the roles of colors such as ink, panel, edge and accent. Reassigning tokens switches the entire theme. System preference supplies a default, while the explicit user choice persists locally. Keyboard focus, text status labels and reduced-motion handling are part of the base styles.
+Read [tokens.css](frontend/src/app/styles/tokens.css), [base.css](frontend/src/app/styles/base.css), [StackFigure.tsx](frontend/src/components/StackFigure.tsx) and [ThemeToggle.tsx](frontend/src/components/ThemeToggle.tsx). CSS custom properties name the roles of colors such as ink, panel, edge and accent. Reassigning tokens switches the entire theme. System preference supplies a default, while the explicit user choice persists locally. Keyboard focus, text status labels and reduced-motion handling are part of the base styles.
 
 The topology is an authored diagram of the workbench itself. Its three layer definitions drive both the drawing and the selector buttons. Clicking a layer changes the highlighted outline, pressed state and caption together. Repository graphs will draw from indexed dependency records later.
 
@@ -106,7 +106,7 @@ Further reading covers Git ignore precedence, repository layout and handle-relat
 1. Read the dashboard [layout](frontend/src/app/dashboard/layout.tsx) and [WorkspaceData](frontend/src/components/WorkspaceData.tsx). Follow the initial catalog request from a locked tab, then from an unlocked one. Identify which server response determines whether search may list repository names.
 2. Open [WorkspaceShell](frontend/src/components/WorkspaceShell.tsx). Follow Ctrl+K from the key listener to a filtered list, then from the selected result to its route. Compare the row with the corresponding entry in [CatalogTable](frontend/src/components/CatalogTable.tsx). Both read the same collection.
 3. Inspect [Dialog](frontend/src/components/Dialog.tsx). Find the element it remembers before opening. Open the palette from the search button, Tab through the results, then press Escape and check where focus returns.
-4. Compare [tokens.css](frontend/src/app/tokens.css) with the [browser tests](frontend/tests/design.spec.ts). Select the light theme, tab into the demo source and scroll with the keyboard. Repeat in dark mode. Find the focus token and the source region’s accessible name.
+4. Compare [tokens.css](frontend/src/app/styles/tokens.css) with the [browser tests](frontend/tests/design.spec.ts). Select the light theme, tab into the demo source and scroll with the keyboard. Repeat in dark mode. Find the focus token and the source region’s accessible name.
 
 **Exercise.** Write down which parts of a locked workspace you expect to keep working when PostgreSQL is offline. Use the existing health and recovery tests to check each prediction. Explain why a public fixture demo can remain usable while the catalog is unavailable.
 
