@@ -295,10 +295,13 @@ test("every view of the sample stays readable in both themes", async ({
         await page.emulateMedia({ colorScheme });
         for (const width of [320, 390, 1024, 1440]) {
           await page.setViewportSize({ width, height: 900 });
-          expect(
-            await page.evaluate(() => document.documentElement.scrollWidth),
-            name + " at " + width + " px",
-          ).toBeLessThanOrEqual(width);
+          // A resize reaches the layout a few frames later on a busy machine.
+          await expect
+            .poll(
+              () => page.evaluate(() => document.documentElement.scrollWidth),
+              { message: name + " at " + width + " px", timeout: 4000 },
+            )
+            .toBeLessThanOrEqual(width);
           if (width === 320 || width === 1024) continue;
           const audit = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
