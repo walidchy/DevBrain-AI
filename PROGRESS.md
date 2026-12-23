@@ -1,5 +1,15 @@
 # Project progress
 
+## New design, Orbit Ledger sample and assistant checks · December 23, 2026
+
+The homepage and the workspace share one design: a map of every indexed file, traces between a file and its imports, highlighted source beside its outline, measured quality findings and a task board. [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) describes the tokens and the rules. `samples/orbit-ledger` replaces the generated sample with a small telemetry project whose own tests pass, and the homepage demo is recorded from a scan of it.
+
+GitHub Actions ran the Spring Boot API, PostgreSQL and the production build. It passed 28 browser tests, among them the demo comparison with a fresh scan, 11 views of the sample at four widths in both themes with axe, and the complete import, refresh and removal journey. Maven, Python and TypeScript parser tests passed in the same run.
+
+`assistant.yml` asked `qwen2.5-coder:1.5b` two questions about the sample. The first prompt gave an example sentence, and the model copied it. The prompt now names only the marker. In the next run one answer cited all six retrieved passages and the other cited none, so the interface marked it unverified. The last citation of the first answer points to a document that does not contain its claim. Citations show where the model looked and still need a reader.
+
+The pictures in `docs/screenshots` show this sample. Maven Central was not reachable from the machine that took them, so a small stand-in served the scan of the project's own analyzers. The recorded CI answer fills the assistant view. CI compares the same figures with Spring Boot on every push.
+
 ## Symbol search recovery · December 12, 2026
 
 Explorer preserves the symbol query after a failed lookup. **Retry symbol search** repeats the request and returns focus to the search field.
