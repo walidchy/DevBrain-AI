@@ -1,6 +1,6 @@
 # AI release status
 
-The workbench exposes a repository-assistant slice backed by the locally installed Ollama runtime. The provider endpoint is loopback-only, model discovery reads `/api/tags`, and generation uses actual `/api/chat` inference. Repository questions combine PostgreSQL keyword evidence with local semantic retrieval over repository-scoped embeddings, then send bounded evidence to the model. The backend assigns `[E1]`-style evidence IDs and only returns citations that refer to retrieved, repository-owned file ranges.
+The workbench exposes a repository-assistant slice backed by the locally installed Ollama runtime. The provider endpoint is loopback-only, model discovery reads `/api/tags`, and generation uses actual `/api/chat` inference. Repository questions combine PostgreSQL keyword evidence with local semantic retrieval over repository-scoped embeddings, then send bounded evidence to the model. The backend labels each passage with an `[E1]`-style evidence ID, repeats the citation rule after the passages and only returns citations that refer to retrieved, repository-owned file ranges.
 
 The first verified local model is `qwen2.5-coder:1.5b`, GGUF Q4_K_M, 986 MB, with Ollama-reported embedding length 1536 and context length 32768. The model is licensed through its upstream distribution; this release performs no external-provider transmission and exposes no credentials.
 

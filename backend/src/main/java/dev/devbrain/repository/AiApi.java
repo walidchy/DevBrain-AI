@@ -138,7 +138,7 @@ final class AiApi {
 
     StringBuilder context = new StringBuilder();
     for (Evidence item : evidence) {
-      context.append("\nEvidence [").append(item.id()).append("] ")
+      context.append("\n[E").append(item.id()).append("] ")
           .append(item.path()).append(" lines ").append(item.startLine()).append("-").append(item.endLine())
           .append("\n").append(item.preview()).append("\n");
     }
@@ -157,7 +157,9 @@ final class AiApi {
     messages.addObject()
         .put("role", "user")
         .put("content", "Repository question:\n" + request.question().strip()
-            + "\n\nRetrieved source passages (retrieval alone does not prove a claim):\n" + context);
+            + "\n\nRetrieved source passages (retrieval alone does not prove a claim):\n" + context
+            + "\nAnswer in short sentences. End each sentence with the marker of the passage it comes"
+            + " from, in this form: Statement about the code [E2]. Use only the markers above.");
 
     HttpResponse<String> response = http.send(
         HttpRequest.newBuilder(ollama.endpoint("/api/chat"))
