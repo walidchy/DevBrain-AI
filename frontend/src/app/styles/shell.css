@@ -493,6 +493,7 @@
 }
 .timeline a {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .timeline a:hover {
   color: var(--accent);

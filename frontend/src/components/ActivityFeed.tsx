@@ -25,8 +25,8 @@ export default function ActivityFeed() {
                   {r.name}
                 </Link>
                 <small title={date(r.last_scan_at)}>
-                  Index published · {(r.files ?? 0).toLocaleString("en")} files
-                  · {ago(r.last_scan_at)}
+                  Index published · {(r.files ?? 0).toLocaleString("en")}{" "}
+                  {r.files === 1 ? "file" : "files"} · {ago(r.last_scan_at)}
                 </small>
               </li>
             ))}
