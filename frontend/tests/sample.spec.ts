@@ -41,6 +41,8 @@ async function record(session: APIRequestContext, repository: string) {
       get<Finding[]>("/quality"),
       get<Passage[]>("/search?q=" + encodeURIComponent("session cookie")),
     ]);
+  // The database sorts paths by its own collation.
+  tree.sort((a, b) => (a.path < b.path ? -1 : 1));
   const edges = [];
   const contents: Record<string, string> = {};
   for (const file of tree) {
