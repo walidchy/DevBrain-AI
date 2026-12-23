@@ -40,7 +40,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Verify backend
         working-directory: backend
-        run: ./mvnw -B -ntp verify
+        run: |
+          # The wrapper downloads Maven itself, which now and then fails once.
+          for attempt in 1 2 3; do ./mvnw -v && break || sleep 15; done
+          ./mvnw -B -ntp verify
       - name: Build web
         working-directory: frontend
         run: |

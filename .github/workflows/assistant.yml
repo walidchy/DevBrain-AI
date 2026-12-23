@@ -56,7 +56,10 @@ jobs:
           ollama pull qwen3-embedding:0.6b
       - name: Build the workbench
         run: |
-          (cd backend && ./mvnw -B -ntp -DskipTests package)
+          cd backend
+          for attempt in 1 2 3; do ./mvnw -v && break || sleep 15; done
+          ./mvnw -B -ntp -DskipTests package
+          cd ..
           cd frontend
           npm ci
           npm run build
