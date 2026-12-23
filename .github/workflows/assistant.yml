@@ -1,0 +1,81 @@
+# Asks the assistant real questions. Ollama and both models run on the runner,
+# which takes several minutes, so this check follows changes to the assistant.
+name: Ask the assistant
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/assistant.yml
+      - backend/src/main/java/dev/devbrain/repository/AiApi.java
+      - backend/src/main/java/dev/devbrain/repository/EmbeddingIndex.java
+      - backend/src/main/java/dev/devbrain/repository/LocalOllama.java
+      - frontend/tests/model.spec.ts
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: devbrain
+          POSTGRES_USER: devbrain_ci
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U devbrain_ci -d devbrain"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install the local models
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          curl --retry 20 --retry-delay 1 --retry-all-errors --fail --silent http://127.0.0.1:11434/api/version
+          ollama pull qwen2.5-coder:1.5b
+          ollama pull qwen3-embedding:0.6b
+      - name: Build the workbench
+        run: |
+          (cd backend && ./mvnw -B -ntp -DskipTests package)
+          cd frontend
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Ask about the sample repository
+        working-directory: frontend
+        run: |
+          for migration in ../scripts/database/migrations/[0-9][0-9][0-9]_*.sql; do
+            PGPASSWORD=ephemeral-ci-only psql -X -w -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55432 -U devbrain_ci -d devbrain -f "$migration"
+          done
+          export DEVBRAIN_ANALYZER_DIR="$GITHUB_WORKSPACE/analyzer" DEVBRAIN_PYTHON="$(command -v python)" DEVBRAIN_NODE="$(command -v node)"
+          export DEVBRAIN_TEST_TOKEN="$(openssl rand -hex 32)"
+          DEVBRAIN_ACCESS_TOKEN="$DEVBRAIN_TEST_TOKEN" SPRING_DATASOURCE_USERNAME=devbrain_ci DEVBRAIN_DB_PASSWORD=ephemeral-ci-only java -Xmx256m -jar ../backend/target/devbrain-api-0.1.0.jar > "$RUNNER_TEMP/devbrain-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --retry 40 --retry-delay 1 --retry-all-errors --fail --silent http://127.0.0.1:8180/actuator/health/readiness
+          DEVBRAIN_SCREENSHOTS="$RUNNER_TEMP/pictures" DEVBRAIN_MODEL=1 npx playwright test model --project=desktop
+      - name: Keep the pictures of the answers
+        uses: actions/upload-artifact@v4
+        with:
+          name: answers
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
