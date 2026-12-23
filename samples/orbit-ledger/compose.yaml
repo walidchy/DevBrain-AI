@@ -1,0 +1,10 @@
+services:
+  ledger:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d:ro

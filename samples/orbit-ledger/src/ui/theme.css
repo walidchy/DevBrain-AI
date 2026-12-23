@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --face: light-dark(#f5f2ea, #171a21);
+  --ink: light-dark(#23262e, #ece7da);
+  --hand: light-dark(#b0432a, #ff9a7a);
+}
+
+.dial {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+
+.dial-face {
+  fill: var(--face);
+  stroke: currentColor;
+}
+
+.dial-hand {
+  stroke: var(--hand);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.timeline path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.timeline circle {
+  fill: var(--hand);
+}

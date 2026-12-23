@@ -2,4 +2,5 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 mvnw text eol=lf
+samples/** text eol=lf
 *.woff2 binary

@@ -17,4 +17,6 @@ To use Playwright's Chromium instead of Edge, install it with `npx.cmd playwrigh
 
 The frontend browser suite covers repository access, import, syntax ranges, source edits, parse errors, dependency evidence and safe text display. The full-stack fixture also checks assistant knowledge coverage and persistence of a no-evidence response. CI applies every numbered catalog migration to its disposable PostgreSQL instance. This assistant check exercises the database and same-origin API without requiring a running model. See [PROGRESS.md](../PROGRESS.md) for real inference and catalog measurements.
 
-For a manual first-run check, create a sample with `scripts\New-DevBrainSample.ps1`, import the printed folder, open `calibrate` in Explorer, follow the import of `calibrate` from `report.ts`, then remove the sample from the catalog. The sample directory stays on disk.
+For a manual first-run check, create a sample with `node scripts/new-sample.mjs` or `scripts\New-DevBrainSample.ps1`. It copies [Orbit Ledger](../samples/orbit-ledger) into a new Git working tree. Import the printed folder, open `calibrate` in Explorer, follow the import of `calibrateAll` from `report.ts`, then remove the sample from the catalog. The sample directory stays on disk.
+
+Orbit Ledger is a small telemetry project with 41 files, ten commits, a session check, a Python importer and three functions that match a quality rule. Its own tests run with `node --test tests/*.test.ts` and `python -m unittest discover -s tests` inside `samples/orbit-ledger`.
